@@ -6,7 +6,7 @@
 
 At reproduction time, ports 4000 and 5173 had no listening entries and the unauthenticated health endpoint could not be reached. The development SQLite file still had the original seeded events. A fresh root `npm run dev` session logged the Express API listening at 4000 and Vite ready at 5173. With loopback access, health returned `ok` and `/events` returned HTTP 200. The real browser journeys subsequently loaded the nine SQLite-backed events. This identifies the observed issue as unavailable development services at reproduction time. The exact process state at the initial user report was not saved, so the historical cause cannot be established more precisely.
 
-An independent dashboard defect was reproduced: the event count displayed zero while the request had failed. The failing component test was committed in `d11410d`; `c5ad56f` now separates network/server failure from successful empty results, hides the result count on failure, and offers Retry. Playwright aborts and restores a real API request and verifies that event cards appear after retry.
+An independent dashboard defect was reproduced: the event count displayed zero while the request had failed. The failing component test was committed in `90b25d5`; `b3f7fbe` now separates network/server failure from successful empty results, hides the result count on failure, and offers Retry. Playwright aborts and restores a real API request and verifies that event cards appear after retry.
 
 ## Functional verification
 
@@ -26,7 +26,7 @@ An independent dashboard defect was reproduced: the event count displayed zero w
 | Responsive/browser checks | Desktop 1440×900 and mobile 390×844 user flows run. Physical devices and the 768/1024/1920 breakpoints are not separately verified. |
 | Documentation/screenshots | README embeds actual captures. Full 48-image inventory is indexed in `screenshots/README.md`; screenshots include empty/error states, dialogs, and desktop/mobile workflows. |
 | Dependency audit | Current `npm audit`: four high findings in Prisma 6 development CLI transitive dependencies (`deepmerge-ts` and `effect` via `@prisma/config`). `npm audit --omit=dev`: zero. Audit remediation points to Prisma 7, a breaking upgrade not taken. |
-| Git and AI | Existing history preserved. Additional test-first Red→Green cycles were recorded for the dashboard, IST editor, batch exit-code propagation, and SQLite test isolation. New AI-assisted commits carry Codex, ChatGPT, and DeepSeek co-author trailers where applicable. Complete ChatGPT history and the OpenCode/DeepSeek export are missing and the candidate reflection is pending. |
+| Git and AI | Existing development history preserved: commit messages, authors, dates, TDD sequence, and AI co-author trailers remain. The official assessment PDF and extracted text were removed from all history before the first public push, which changed commit hashes. The ChatGPT share link, Codex export and share link, OpenCode/DeepSeek native export, and the candidate reflection are integrated with documented redactions. |
 
 ## Windows launcher continuation
 
@@ -38,15 +38,22 @@ The final regression run passed 19/19 backend tests and 13/13 frontend tests (32
 
 ## TDD improvements
 
-- `d11410d` → `c5ad56f`: false empty result on a failed event request → explicit recoverable request error.
-- `50e219a` → `e63d5b3`: organizer edit time displayed in the browser's non-IST timezone → deterministic IST input and UTC submission.
+- `90b25d5` → `b3f7fbe`: false empty result on a failed event request → explicit recoverable request error.
+- `05f3b70` → `90de5cc`: organizer edit time displayed in the browser's non-IST timezone → deterministic IST input and UTC submission.
 
 The initial baseline's first “red” was a module-not-found failure, not seven independent business assertions. Do not overstate the original TDD granularity.
 
+## Public repository and history
+
+The public repository is prepared at <https://github.com/ProfOP/evently-ticket-booking-system> on the `main` branch. The official assessment PDF and extracted assessment text were removed from every commit before the first push, because the assessment document is not redistributed. Commit messages, authors, dates, the TDD sequence, and AI co-author trailers were preserved; the resulting commit hashes differ from the pre-publication local history.
+
+README rendering, screenshot links, commit history, and the GitHub Actions workflow are verified after publication. A pending workflow is not reported as passing.
+
 ## Remaining limits
 
-- The full ChatGPT conversation cannot be accessed here; it must be added by the candidate. The Codex native export must be refreshed after the final changes and redacted only for permitted personal data/paths/credentials.
-- The candidate must write a personal AI workflow reflection and personally review the app/code.
-- No public deployment or form submission was performed. No live URL is claimed.
-- The existing baseline bundle `Yash-Pandey.bundle` was regenerated from commit `8b18954` and verified. The final bundle is regenerated after the launcher and documentation commits, verified with `git bundle verify`, and cloned into an isolated directory to confirm the launcher files and history. When the candidate adds ChatGPT history, the OpenCode/DeepSeek export, or the personal reflection, they must commit those additions, regenerate the bundle, and repeat the verification.
+- The ChatGPT history is available through the supplied share link rather than a native JSON export; the candidate should confirm that the link opens in a signed-out browser and refresh it if the conversation continued.
+- The candidate must personally review the application and ensure they can explain the documented code paths.
+- No public deployment is claimed. The public GitHub repository is the submission artifact; the Google Form, profile details, and resume upload remain candidate actions.
+- The Git bundle is regenerated after the final publication commits, verified with `git bundle verify`, and cloned into an isolated directory to confirm the launcher files and history.
+- The official assessment PDF and extracted text are intentionally excluded from the public repository and its Git history; they remain available locally to the candidate.
 - Mobile testing is Chromium viewport-based, not a physical-device pass.

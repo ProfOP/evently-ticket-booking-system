@@ -1,6 +1,6 @@
 # Requirement traceability
 
-Source of truth: the four-page official assessment PDF at the repository root. Automated evidence is separated from browser/manual evidence. Final command counts are in [`test-reports/TEST_REPORT.md`](../test-reports/TEST_REPORT.md); browser capture inventory is in [`screenshots/README.md`](../screenshots/README.md).
+Source of truth: the four-page Incubyte assessment brief, retained locally and not redistributed in the public repository. Automated evidence is separated from browser/manual evidence. Final command counts are in [`test-reports/TEST_REPORT.md`](../test-reports/TEST_REPORT.md); browser capture inventory is in [`screenshots/README.md`](../screenshots/README.md).
 
 | Official requirement | Implementation | Verification evidence | Status |
 | --- | --- | --- | --- |
@@ -28,13 +28,14 @@ Source of truth: the four-page official assessment PDF at the repository root. A
 | Database migration and repeatable seed | `backend/prisma/migrations`, `prepare-db.mjs`, `seed.ts` | Fresh test DB migration; app migration says no pending; nine future seed rows and sold-out row verified | PASS |
 | One-click Windows launcher | `Start-Evently.bat`, `Stop-Evently.bat`, `scripts/Evently-Launcher.ps1`, `scripts/Evently-Services.ps1` | Existing-workspace start, readiness, duplicate launch, shutdown/restart, fresh workspace in a path with spaces, port conflict, partial-failure cleanup, stale metadata | PASS (hidden first-administrator password prompt needs a real console: manual step) |
 | Seed safety for administrator and demo data | `backend/src/seed/catalogue.ts`, `backend/tests/seed.test.ts` | Four regression tests: fresh admin/events, preserve existing admin, reject ordinary-user promotion, preserve inventory/prices/bookings | PASS |
-| TDD/red-green history | Git commits `d11410d` to `c5ad56f`, `50e219a` to `e63d5b3`, and the launcher batch-exit-code test/fix | New tests were observed failing before their fixes: false empty dashboard, UTC editor display, and lost batch exit code; the SQLite parallel-test failure was reproduced and fixed | PASS (genuine Red-Green cycles; original baseline first red was module-load failure) |
+| TDD/red-green history | Git commits `90b25d5` to `b3f7fbe`, `05f3b70` to `90de5cc`, and the launcher batch-exit-code test/fix | New tests were observed failing before their fixes: false empty dashboard, UTC editor display, and lost batch exit code; the SQLite parallel-test failure was reproduced and fixed | PASS (genuine Red-Green cycles; original baseline first red was module-load failure) |
 | AI co-authorship in AI-assisted commits | Git commit messages | New commits checked for OpenAI Codex, ChatGPT, and DeepSeek V4.1 Flash Free trailers | PASS |
-| Complete AI tool history | `prompts/` | Codex export is included; ChatGPT conversation and the current OpenCode/DeepSeek session still need exports | MANUAL ACTION REQUIRED (do not mark overall AI-history requirement complete) |
-| Candidate-authored AI reflection | README “My AI Usage” | Factual tool disclosures present; personal reflection intentionally left to candidate | MANUAL ACTION REQUIRED |
-| README setup/API/test/screenshots/AI usage | `README.md` | Local setup executed; screenshots embedded; API table covers official endpoints | PASS (personal reflection still pending) |
+| Complete AI tool history | `prompts/` | ChatGPT share link (HTTP 200 verified), Codex native export and share link, rendered Codex export, DeepSeek/OpenCode native export, and documented redactions | PASS (share link verified; refresh if the conversation continued) |
+| Candidate-authored AI reflection | README “My AI Usage” | Full first-person reflection integrated from the candidate's source text, including tools, workflow, verification, limitations, and lessons | PASS |
+| README setup/API/test/screenshots/AI usage | `README.md` | Local setup executed; screenshots embedded; API table covers official endpoints; reflection integrated | PASS |
 | Test report | `test-reports/TEST_REPORT.md` | Actual commands/results recorded after final run | PASS |
 | Final application screenshots | `screenshots/` | 45 generated named captures plus 3 initial captures; indexed and embedded | PASS |
-| Public repository or verified bundle | `Yash-Pandey.bundle` | `git bundle verify`; an isolated clone matches the final launcher/docs HEAD and includes the launchers, seed changes, tests, screenshots, and documentation with history preserved | PASS (technical package verified; provisional until the missing AI exports and personal reflection are added) |
+| Public GitHub repository | <https://github.com/ProfOP/evently-ticket-booking-system> | Public visibility, README rendering, screenshot links, commit history, and CI workflow to be verified after the first push | PENDING PUBLICATION |
+| Verified Git bundle backup | `Yash-Pandey.bundle` | `git bundle verify`; isolated clone; HEAD matches the final commit; no runtime or secret files included | PASS |
 | Optional deployment | No deployment configured | Not authorized/attempted; no live URL claimed | NOT VERIFIED (optional) |
 | Google Form, personal profile fields, resume, final submission | External form | Not performed | MANUAL ACTION REQUIRED |
