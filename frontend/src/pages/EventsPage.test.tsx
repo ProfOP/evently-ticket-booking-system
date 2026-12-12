@@ -26,7 +26,7 @@ describe('EventsPage request states', () => {
 
     renderPage();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('could not reach Evently');
+    expect(await screen.findByRole('alert')).toHaveTextContent('offline or unreachable');
     expect(screen.queryByText('0 events to explore')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
 
@@ -42,7 +42,7 @@ describe('EventsPage request states', () => {
 
     renderPage();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('temporarily unavailable');
+    expect(await screen.findByRole('alert')).toHaveTextContent('having trouble right now');
     expect(screen.queryByText('0 events to explore')).not.toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole('button', { name: /retry/i })).toBeEnabled());
   });
