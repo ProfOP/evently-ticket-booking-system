@@ -1,0 +1,69 @@
+# Project walkthrough
+
+This guide describes the implementation as it exists in Evently. Review the referenced source before the interview and explain that Codex assisted with the implementation.
+
+## Starting the application
+
+From the repository root, install npm dependencies, set `backend/.env`, run the Prisma migration and the seed, then start both apps with `npm run dev`. The frontend runs on port 5173 and the Express API on port 4000. Detailed setup is in the root README.
+
+## Request flow
+
+1. `backend/src/app.ts` configures Helmet, CORS, JSON size limits, request logging, and routers.
+2. Each route parses inputs with Zod and calls Prisma.
+3. `backend/src/middleware/authenticate.ts` verifies a bearer JWT and attaches the user ID and role to the request.
+4. Admin routes pass through `requireAdmin`; cancellation also checks booking ownership in the backend transaction.
+5. `backend/src/middleware/error-handler.ts` maps validation and domain errors into a consistent JSON response.
+6. `frontend/src/services/api.ts` attaches the JWT, parses response envelopes, and clears client auth after a 401.
+
+## Authentication and authorization
+
+Registration normalizes email and hashes passwords with bcrypt. It does not accept a role field; Prisma explicitly creates a `USER`. Login returns a signed expiring token and a safe public user object. A seed script initializes an administrator from environment variables. `ProtectedRoute` hides unauthorized UI, while backend middleware remains authoritative.
+
+## Data model
+
+The Prisma schema in `backend/prisma/schema.prisma` defines:
+
+- `User`: unique normalized email, role, and password hash.
+- `Event`: unique event code, UTC start time, INR price stored as integer paise, and available-seat count.
+- `Booking`: user/event foreign keys, ticket count, status, cancellation time, and unit/total prices captured in paise.
+
+Foreign keys restrict event deletion when booking history exists. The API exposes rupees; `backend/src/utils/money.ts` converts to and from paise at the boundary.
+
+## Event search
+
+`GET /api/events/search` builds a Prisma `where` object from validated optional filters. It always excludes events whose start instant is at or before the current time, sorts chronologically, and leaves sold-out upcoming events visible. String queries use Prisma's parameterized `contains`; no raw SQL is assembled from user input.
+
+## Booking transaction
+
+Read `backend/src/routes/bookings.ts`, especially the `POST /events/:id/book` handler. It opens a transaction, validates the event state and inventory, then uses a conditional `updateMany` that decrements seats only while the event is upcoming and has enough seats at the observed ticket price. It creates the booking with captured prices in the same transaction. If either step fails, the transaction rolls back. A bounded retry handles transient SQLite lock errors. This is the most important implementation to understand deeply before the interview.
+
+Cancellation uses a transaction too. It checks the booking owner, confirmed status, and event start time, conditionally changes the booking once, and restores its exact ticket count. A failed second cancellation changes neither status nor inventory. The concurrency integration tests exercise competing booking and cancellation calls.
+
+## Admin inventory and event lifecycle
+
+`POST /api/events/:id/add-seats` accepts only a positive integer and increments inventory atomically. Event editing sets the remaining seat inventory directly; the organizer UI labels the seat count and directs inventory increases to the dedicated endpoint. `GET /api/events/manage` supplies the admin's complete roster, including past events. An event with any booking record cannot be deleted.
+
+## Tests and TDD examples
+
+Backend API tests are in `backend/tests/app.test.ts`; they run against `backend/prisma/test.db`, separate from the application database. Frontend API tests are in `frontend/src/services/api.test.ts`.
+
+The commit sequence records a failing API-test commit followed by feature implementation and test refinements. The first test commit was genuinely run while the app module was absent and failed at module loading; after implementation the integration suite passed. This documents an initial red test checkpoint, but the red failure was a missing-module failure rather than seven behavioral assertions individually failing. Do not exaggerate the granularity of that TDD history.
+
+## Engineering tradeoffs
+
+- SQLite is simple to install and persist for the kata; multi-instance production hosting needs a shared database.
+- The schema keeps monetary arithmetic exact through integer paise.
+- Direct event edits can set remaining seats. Adding seats goes through a separate positive-only operation.
+- Browser JWT storage uses localStorage for a simple SPA flow; production should assess HttpOnly cookies and CSRF protections.
+- Events with booking history cannot be deleted, prioritizing audit/history integrity over hard-delete convenience.
+- Seed events use dates relative to seed time, making them useful after the deadline.
+
+## Candidate discussion preparation
+
+**Question 1: proud code contribution.** The candidate should select code they personally understand and can honestly describe. Evently's booking transaction is a useful review topic, but it was AI-assisted; do not describe it as independently authored. Discuss the problem it solves, the transaction boundary, an improvement such as moving to a shared production database or adding idempotency keys, and exactly how AI contributed.
+
+**Question 2: a production feature fails for 1 in 20 users with no errors.** Start by establishing impact and exact conditions, ask affected users for timing/device/browser/account/network details, and compare affected and unaffected environments. Reproduce with a small matrix, inspect server and client logs, add request correlation IDs and structured error reporting without logging secrets, compare network traces and feature flags, state a testable hypothesis, and add a regression test once the failure is understood.
+
+**Question 3: an unfamiliar framework, due in three days.** On day one, clarify acceptance criteria and deliverables, identify risky unknowns, read the official quick-start and relevant API documentation, timebox a small end-to-end proof of concept, test one critical integration, write down assumptions and open questions, request early feedback, then split the remaining work into a sequenced plan with a buffer for validation.
+
+The candidate must personalize these discussion points and complete their own AI-use reflection. This document is a preparation aid, not a claim of independent authorship.

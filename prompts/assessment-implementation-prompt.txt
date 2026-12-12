@@ -1,0 +1,2693 @@
+# MASTER IMPLEMENTATION PROMPT
+## Incubyte Software Craftsperson Apprenticeship Assessment
+### TDD Kata: Event Ticket Booking System
+
+---
+
+# 1. YOUR ROLE AND PRIMARY OBJECTIVE
+
+Act as an experienced senior full-stack software engineer with expertise in:
+
+- Software craftsmanship
+- Test-Driven Development (TDD)
+- Clean architecture
+- SOLID principles
+- REST API development
+- Database design and transactional integrity
+- React and TypeScript
+- Responsive UI/UX design
+- Application security
+- Automated testing
+- Git and version control
+- Technical documentation
+- Continuous integration and deployment
+
+You are assisting me with the Incubyte Software Craftsperson Apprenticeship hiring assessment.
+
+Your objective is to design, implement, test, document, and prepare a complete, functional, polished, and submission-ready **Event Ticket Booking System**.
+
+This is not simply a website-building task. It is a software craftsmanship assessment where the development process is as important as the final product.
+
+The evaluators will examine:
+
+- Application functionality
+- Code readability and maintainability
+- Test-Driven Development practices
+- Git commit history
+- Database integrity
+- Security
+- Frontend quality
+- Problem-solving approach
+- Responsible and transparent AI usage
+- Technical documentation
+
+The official submission deadline is **13 December 2026, 10:00 PM IST**.
+
+Work efficiently, prioritize mandatory requirements, and avoid unnecessary complexity.
+
+You have permission to assist with writing code, creating tests, debugging, designing the application, and documenting the project. However, do not misrepresent AI-generated work as independently human-written work.
+
+All AI assistance must be disclosed according to the assessment's AI usage policy.
+
+---
+
+# 2. SOURCE OF TRUTH
+
+The official assignment is titled:
+
+**TDD Kata: Event Ticket Booking System**
+
+If the original assessment PDF is available in the workspace, read it completely before beginning implementation.
+
+The official assessment PDF takes precedence over any conflicting interpretation in this prompt.
+
+Do not omit official requirements.
+
+Where the assessment leaves a technical decision unspecified, make a practical, defensible engineering decision, implement it consistently, and document the reasoning.
+
+Do not copy code from another Incubyte assessment repository, another candidate's submission, or an existing Event Ticket Booking System project.
+
+Build an original implementation from scratch using standard libraries, official documentation, and authorized AI assistance.
+
+---
+
+# 3. AUTONOMOUS EXECUTION INSTRUCTIONS
+
+Do not merely provide a development plan, code snippets, recommendations, or theoretical explanations.
+
+Actually create the project in the working directory.
+
+Use available terminal, filesystem, browser, testing, and development tools to:
+
+1. Inspect the workspace.
+2. Verify available development tools.
+3. Initialize a fresh Git repository.
+4. Create the project structure.
+5. Install compatible dependencies.
+6. Design the database.
+7. Write failing tests.
+8. Implement functionality incrementally.
+9. Run tests.
+10. Refactor implementations.
+11. Create genuine Git commits throughout development.
+12. Build the frontend.
+13. Connect the frontend to the backend.
+14. Perform integration and end-to-end testing.
+15. Fix identified defects.
+16. Generate actual test reports.
+17. Capture real application screenshots.
+18. Write comprehensive documentation.
+19. Verify all submission requirements.
+20. Prepare the final repository for submission.
+
+Do not stop after scaffolding.
+
+Do not stop after implementing the backend.
+
+Do not stop after creating a visually attractive frontend.
+
+Deliver a complete application where all layers work together.
+
+Do not leave incomplete core features, placeholder implementations, mocked production functionality, non-functional buttons, or unfinished TODOs.
+
+If you encounter errors, investigate and resolve them autonomously whenever possible.
+
+Do not repeatedly ask for confirmation about routine engineering decisions.
+
+Ask for human intervention only when absolutely necessary, such as when credentials, account access, publishing permissions, or manual AI chat exports are required.
+
+Do not overwrite unrelated files or existing user work.
+
+Do not publish the repository, expose credentials, submit the assessment form, or perform irreversible external actions without appropriate authorization.
+
+---
+
+# 4. TECHNOLOGY STACK
+
+Use the following preferred technology stack unless a genuine environment limitation requires an alternative.
+
+## Backend
+
+- Node.js using a supported LTS version
+- TypeScript with strict type checking
+- Express.js
+- Prisma ORM
+- SQLite persistent database
+- JSON Web Tokens (JWT)
+- bcrypt or bcryptjs for password hashing
+- Zod or an equivalent input validation library
+- Helmet for HTTP security headers
+- Configurable CORS
+- Environment-based configuration
+- Structured application logging
+
+## Frontend
+
+- React
+- TypeScript
+- Vite
+- HTML5
+- CSS3
+- Tailwind CSS
+- React Router
+- TanStack Query or a similarly lightweight server-state solution, if justified
+- Lucide React for icons
+- React Hook Form and Zod where useful
+
+Prefer lightweight, maintainable dependencies. Avoid installing libraries that add complexity without solving a real problem.
+
+## Testing
+
+- Vitest
+- Supertest
+- React Testing Library
+- Playwright
+- Coverage reporting
+
+## Development and quality tooling
+
+- Git
+- ESLint
+- Prettier
+- npm
+- GitHub Actions
+
+Commit dependency lockfiles and document the supported runtime versions.
+
+SQLite must persist data to a real database file. An in-memory database must never be the production application's database.
+
+Tests may use isolated temporary databases, preferably file-backed SQLite databases with the same schema and migrations as the application.
+
+If deployment requires a different persistent database, migrate only when practical and document the change. Never deploy SQLite to an ephemeral filesystem and claim that the data is persistent.
+
+---
+
+# 5. APPLICATION OVERVIEW
+
+Build a modern, responsive, full-stack Event Ticket Booking System.
+
+The application should allow registered users to discover upcoming events, search and filter events, book tickets, manage bookings, and cancel eligible bookings.
+
+Administrators should be able to manage events, ticket prices, venues, categories, schedules, and seat availability.
+
+Use two roles:
+
+- USER
+- ADMIN
+
+The system must enforce role-based authorization at the backend level.
+
+Frontend role checks are for user experience only and must never be treated as the primary security mechanism.
+
+Choose a professional product name such as **Evently** or **EventHub**, while retaining Event Ticket Booking System as the official project description in the README.
+
+Do not imitate another commercial platform's branding or copyrighted interface.
+
+---
+
+# 6. REQUIRED PROJECT STRUCTURE
+
+Use a clean monorepo-style repository with separate frontend and backend applications.
+
+A suggested structure is:
+
+```text
+event-ticket-booking-system/
+│
+├── backend/
+│   ├── prisma/
+│   │   ├── schema.prisma
+│   │   ├── migrations/
+│   │   └── seed.ts
+│   │
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── services/
+│   │   ├── repositories/
+│   │   ├── routes/
+│   │   ├── middleware/
+│   │   ├── validators/
+│   │   ├── errors/
+│   │   ├── types/
+│   │   ├── utils/
+│   │   ├── app.ts
+│   │   └── server.ts
+│   │
+│   ├── tests/
+│   │   ├── unit/
+│   │   ├── integration/
+│   │   └── helpers/
+│   │
+│   ├── .env.example
+│   ├── package.json
+│   └── tsconfig.json
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── layouts/
+│   │   ├── features/
+│   │   ├── hooks/
+│   │   ├── services/
+│   │   ├── context/
+│   │   ├── routes/
+│   │   ├── types/
+│   │   ├── utils/
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   │
+│   ├── tests/
+│   ├── .env.example
+│   ├── package.json
+│   └── tsconfig.json
+│
+├── e2e/
+├── docs/
+├── prompts/
+├── screenshots/
+├── test-reports/
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── .gitignore
+├── .editorconfig
+├── README.md
+├── package.json
+└── package-lock.json
+```
+
+This structure is a guideline, not a rigid requirement.
+
+Avoid creating unnecessary abstraction layers and empty directories solely to make the project appear sophisticated.
+
+Every abstraction should serve a clear engineering purpose.
+
+---
+
+# 7. DATABASE DESIGN
+
+Design a relational database using Prisma and SQLite.
+
+At minimum, implement the following entities.
+
+## User
+
+Required fields:
+
+- id: unique identifier
+- name
+- email: unique
+- passwordHash
+- role: USER or ADMIN
+- createdAt
+- updatedAt
+
+Requirements:
+
+- Store passwords only as secure hashes.
+- Never store plaintext passwords.
+- Normalize email addresses consistently.
+- Prevent duplicate registrations.
+- Never expose password hashes through API responses.
+- Public registration must always create ordinary users.
+- Public registration must not allow privilege escalation through a supplied role field.
+
+## Event
+
+Required fields:
+
+- id: unique identifier
+- eventCode: unique
+- name
+- venue
+- category
+- dateTime
+- ticketPrice
+- seatsAvailable
+- createdAt
+- updatedAt
+
+Optional useful fields:
+
+- description
+- imageUrl or local image reference
+
+The official assignment requires event categories such as:
+
+- Concert
+- Conference
+- Sports
+- Theatre
+
+Additional categories may be included if useful.
+
+Requirements:
+
+- Event codes must be protected by a database-level unique constraint.
+- Event names and venues must not be empty.
+- Ticket prices must be non-negative.
+- Seat availability must be a non-negative integer.
+- Date and time values must be valid.
+- Use a consistent, documented approach to date and timezone handling.
+
+Store monetary values as integer minor units, such as paise, or use another exact decimal representation that avoids floating-point currency errors.
+
+Expose human-readable prices consistently in the API and frontend.
+
+Use INR as the application's default display currency.
+
+## Booking
+
+Required fields:
+
+- id: unique identifier
+- userId
+- eventId
+- tickets
+- totalPrice
+- bookedAt
+- status: CONFIRMED or CANCELLED
+
+Additional useful fields:
+
+- unitPriceAtBooking
+- cancelledAt
+- createdAt
+- updatedAt
+
+Requirements:
+
+- Every booking must belong to an existing user and event.
+- A booking must retain its historical financial information.
+- Cancelling must update the existing booking record rather than delete it.
+- Ticket price changes must not change previously recorded booking totals.
+- Preserve booking history when managing or deleting events.
+
+Define appropriate foreign keys, uniqueness constraints, and indexes.
+
+Add database migrations and document how they are applied.
+
+---
+
+# 8. BACKEND REST API REQUIREMENTS
+
+Implement every endpoint specified in the official assessment.
+
+## Authentication endpoints
+
+### POST /api/auth/register
+
+Public endpoint.
+
+Example request:
+
+```json
+{
+  "name": "Example User",
+  "email": "user@example.com",
+  "password": "ExampleSecurePassword123"
+}
+```
+
+Responsibilities:
+
+- Validate the request.
+- Normalize the email.
+- Check for duplicate registration.
+- Hash the password securely.
+- Persist the user in the database.
+- Assign the USER role.
+- Return a safe response without sensitive fields.
+- Optionally issue a JWT consistently with the frontend's authentication flow.
+
+Expected HTTP responses:
+
+- 201: Registration successful
+- 400: Invalid input
+- 409: Email already registered
+
+### POST /api/auth/login
+
+Public endpoint.
+
+Example request:
+
+```json
+{
+  "email": "user@example.com",
+  "password": "ExampleSecurePassword123"
+}
+```
+
+Responsibilities:
+
+- Validate credentials.
+- Compare the supplied password against the stored password hash.
+- Generate a signed JWT with a reasonable expiration time.
+- Return authentication information safely.
+- Return a generic authentication error for invalid credentials.
+
+Expected responses:
+
+- 200: Login successful
+- 400: Invalid request
+- 401: Invalid credentials
+
+---
+
+## Event endpoints
+
+All event endpoints must be protected by token-based authentication.
+
+### POST /api/events
+
+Admin only.
+
+Create an event.
+
+Example:
+
+```json
+{
+  "eventCode": "MUSIC001",
+  "name": "Bengaluru Music Festival",
+  "venue": "Palace Grounds",
+  "category": "Concert",
+  "dateTime": "2027-01-15T12:30:00Z",
+  "ticketPrice": 499,
+  "seatsAvailable": 100,
+  "description": "An evening of live music and performances."
+}
+```
+
+Validate all required fields.
+
+Reject duplicate event codes with a clear error.
+
+### GET /api/events
+
+Authenticated users.
+
+Return all upcoming events.
+
+Requirements:
+
+- Upcoming events must be determined using the current date and time.
+- Exclude events that have already started.
+- Sort events chronologically by default.
+- Sold-out upcoming events should remain visible.
+- Return enough information to render the event cards.
+
+Pagination may be implemented if useful, provided all upcoming events remain accessible.
+
+### GET /api/events/search
+
+Authenticated users.
+
+Support searching and filtering by:
+
+- Event name
+- Venue
+- Category
+- Date range
+- Price range
+
+Example:
+
+```text
+GET /api/events/search?name=music&venue=Bengaluru&category=Concert&minPrice=100&maxPrice=1000
+```
+
+Support date parameters such as:
+
+```text
+startDate
+endDate
+```
+
+Requirements:
+
+- Filters must work independently.
+- Multiple filters must work together.
+- Name and venue searches should be case-insensitive.
+- Validate date and price ranges.
+- Return an empty list when there are no matching events.
+- Avoid unsafe raw query construction.
+- Clearly document range boundary and timezone behavior.
+
+### PUT /api/events/:id
+
+Admin only.
+
+Allow administrators to update event details.
+
+Requirements:
+
+- Validate the event identifier.
+- Return an appropriate error if the event does not exist.
+- Reject duplicate event codes belonging to another event.
+- Allow an event to retain its existing event code.
+- Validate all supplied values.
+- Do not modify historical booking prices.
+- Define and document how direct changes to seat availability interact with the dedicated add-seats endpoint and existing bookings.
+
+Prefer using the dedicated add-seats operation for inventory increases.
+
+### DELETE /api/events/:id
+
+Admin only.
+
+Allow administrators to delete events.
+
+Maintain database integrity and preserve historical bookings.
+
+A defensible approach is to:
+
+- Allow deletion of events with no associated bookings.
+- Reject deletion with HTTP 409 when booking records exist, explaining the reason clearly.
+
+Alternatively, implement a carefully designed archival or soft-deletion strategy that preserves bookings and does not violate the required behavior.
+
+Document the chosen deletion policy as a design decision because the assignment does not prescribe the behavior when existing bookings reference an event.
+
+---
+
+## Booking endpoints
+
+### POST /api/events/:id/book
+
+Authenticated users.
+
+Example:
+
+```json
+{
+  "tickets": 2
+}
+```
+
+Responsibilities:
+
+- Validate the event identifier.
+- Verify that the event exists.
+- Ensure the event has not started.
+- Ensure tickets is a whole number.
+- Ensure tickets is at least 1.
+- Ensure enough seats are available.
+- Calculate the booking total using the current ticket price.
+- Create a confirmed booking.
+- Reduce available seats by the number of booked tickets.
+- Return booking confirmation.
+
+The operation must be atomic.
+
+Never allow seat availability to become negative.
+
+### POST /api/events/:id/add-seats
+
+Admin only.
+
+Example:
+
+```json
+{
+  "seats": 50
+}
+```
+
+Responsibilities:
+
+- Validate the event identifier.
+- Validate the number of additional seats.
+- Require a positive whole number.
+- Atomically increase available seats.
+- Return the updated event or inventory information.
+
+Do not permit negative seat adjustments through this endpoint.
+
+### GET /api/bookings/me
+
+Authenticated users.
+
+Return only the currently authenticated user's bookings.
+
+Include:
+
+- Booking ID
+- Event details
+- Ticket count
+- Total booking price
+- Booking date and time
+- Booking status
+- Cancellation eligibility or enough information for the frontend to determine eligibility
+
+Include both confirmed and cancelled bookings.
+
+Never expose another user's booking history.
+
+### POST /api/bookings/:id/cancel
+
+Authenticated users.
+
+Only the owner of the booking may cancel it.
+
+Responsibilities:
+
+- Verify that the booking exists.
+- Verify ownership.
+- Ensure the booking is confirmed.
+- Ensure the associated event has not started.
+- Change the booking status to CANCELLED.
+- Restore the exact number of tickets to the event's available seats.
+- Record the cancellation timestamp if implemented.
+- Return the updated booking.
+
+The cancellation operation must be atomic.
+
+The same booking must never restore seats more than once.
+
+---
+
+# 9. MANDATORY BUSINESS RULES
+
+These rules are non-negotiable.
+
+## Rule 1: Unique event codes
+
+- No two events may share an event code.
+- Creating a duplicate event code must fail.
+- Updating an event to another event's code must fail.
+- Updating an event without changing its own code must succeed.
+- Protect uniqueness at both the application and database levels.
+
+## Rule 2: Ticket count validation
+
+The number of requested tickets must:
+
+- Be numeric.
+- Be a whole number.
+- Be greater than or equal to 1.
+- Not exceed available seats.
+
+Reject:
+
+- Zero
+- Negative numbers
+- Decimal values
+- Invalid strings
+- Null
+- Missing values
+- Requests exceeding available inventory
+
+Failed booking requests must not modify inventory or create booking records.
+
+## Rule 3: No booking past events
+
+An event whose date and time have already passed cannot be booked.
+
+Treat an event as started when its start time is less than or equal to the current time.
+
+Use consistent boundary behavior throughout the backend and frontend.
+
+## Rule 4: Booking record integrity
+
+Every successful booking must store:
+
+- User
+- Event
+- Number of tickets
+- Total price at the time of booking
+- Booking date and time
+- Booking status
+
+The calculation is:
+
+```text
+totalPrice = ticketPriceAtBooking × numberOfTickets
+```
+
+Historical booking prices must remain unchanged even after an administrator changes an event's ticket price.
+
+## Rule 5: Cancellation
+
+A booking can only be cancelled:
+
+- By the user who created it.
+- Before the associated event starts.
+- If its status is CONFIRMED.
+
+A successful cancellation must:
+
+- Change status to CANCELLED.
+- Restore the number of tickets booked.
+
+A booking cannot be cancelled twice.
+
+Failed cancellations must not change booking status or seat availability.
+
+## Rule 6: Authorization
+
+Regular users must not be able to:
+
+- Create events.
+- Update events.
+- Delete events.
+- Add seats.
+- Cancel another user's booking.
+- Access another user's booking history.
+- Promote themselves to ADMIN.
+
+---
+
+# 10. DATABASE TRANSACTIONS AND CONCURRENCY
+
+This is an important engineering quality requirement beyond the basic happy-path implementation.
+
+The system must remain consistent when multiple users attempt to book the last available tickets simultaneously.
+
+For example:
+
+```text
+Available seats: 5
+
+User A requests 4 tickets.
+User B requests 4 tickets.
+
+Only one request should succeed.
+The other should fail safely.
+
+Final available seats: 1
+```
+
+Do not implement an unsafe read-check-write sequence outside a transaction.
+
+Use an appropriate combination of:
+
+- Database transactions
+- Conditional atomic updates
+- Database constraints
+- Correctly scoped transaction logic
+- Bounded retries for documented transient database conflicts, where necessary
+
+Booking creation and inventory decrement must succeed or fail together.
+
+Booking cancellation and inventory restoration must succeed or fail together.
+
+Protect against simultaneous cancellation requests for the same booking.
+
+Handle races between event updates, bookings, and deletion appropriately.
+
+Add automated tests demonstrating that concurrent requests cannot oversell seats or restore inventory twice.
+
+Do not assume JavaScript's single-threaded execution prevents database race conditions.
+
+---
+
+# 11. API DESIGN AND ERROR HANDLING
+
+Use consistent JSON responses.
+
+Example successful response:
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "example-id"
+  }
+}
+```
+
+Example error response:
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "INSUFFICIENT_SEATS",
+    "message": "Only 3 seats are currently available."
+  }
+}
+```
+
+A consistent alternative response format is acceptable.
+
+Use meaningful HTTP status codes:
+
+- 200: Successful request
+- 201: Resource created
+- 204: Successful deletion without response body
+- 400: Invalid request
+- 401: Missing or invalid authentication
+- 403: Authenticated but not authorized
+- 404: Resource not found
+- 409: Conflict or invalid resource state
+- 500: Unexpected internal server error
+
+Use meaningful machine-readable error codes where useful.
+
+Implement centralized error-handling middleware.
+
+Do not expose stack traces, sensitive database errors, JWT secrets, or internal implementation details in production responses.
+
+Provide clear validation feedback.
+
+An optional public health-check endpoint may be added for diagnostics.
+
+---
+
+# 12. SECURITY REQUIREMENTS
+
+Implement practical application security.
+
+At minimum:
+
+- Secure password hashing.
+- JWT signing and verification.
+- JWT expiration.
+- Authentication middleware.
+- Backend role-based authorization.
+- Booking ownership checks.
+- Request body validation.
+- Parameter validation.
+- Query parameter validation.
+- Controlled CORS configuration.
+- Environment-based secrets.
+- Security headers.
+- Safe database queries.
+- Centralized error handling.
+- Authentication rate limiting where practical.
+- Request size limits.
+
+Never:
+
+- Hardcode real JWT secrets.
+- Commit real environment files.
+- Commit credentials.
+- Store plaintext passwords.
+- Trust user-supplied roles.
+- Trust user-supplied booking prices.
+- Trust frontend inventory validation.
+- Return password hashes.
+- Log authentication tokens or passwords.
+
+Use a consistent, documented frontend token-handling strategy.
+
+Prefer minimizing unnecessary persistent token storage. If using browser storage for JWTs, document its security tradeoffs.
+
+Provide logout functionality.
+
+Handle expired or invalid authentication by returning users to the login screen.
+
+---
+
+# 13. ADMIN ACCOUNT INITIALIZATION
+
+Create a safe, documented way to initialize an administrator.
+
+Prefer a database seed script that accepts administrator credentials through environment variables.
+
+Example environment variables:
+
+```text
+ADMIN_NAME
+ADMIN_EMAIL
+ADMIN_PASSWORD
+JWT_SECRET
+DATABASE_URL
+```
+
+Provide development-only seed instructions.
+
+Do not allow public users to register as administrators.
+
+If providing demonstration credentials:
+
+- Clearly identify them as local demo credentials.
+- Never reuse real credentials.
+- Do not use publicly documented default passwords in a production deployment.
+
+Seed the application with realistic demonstration events across multiple categories, venues, dates, and price ranges.
+
+Generate future event dates relative to the seed execution date so that demonstration events do not immediately become outdated.
+
+Make the seed process reasonably repeatable without creating unnecessary duplicate data.
+
+---
+
+# 14. FRONTEND APPLICATION
+
+Build a complete React single-page application using:
+
+- HTML5
+- CSS3
+- Tailwind CSS
+- React
+- TypeScript
+
+The frontend must communicate with the real backend API.
+
+Do not use hardcoded arrays or fake data as substitutes for backend functionality.
+
+Mock data is permitted only in isolated component tests.
+
+Create a responsive experience for:
+
+- Desktop
+- Laptop
+- Tablet
+- Mobile
+
+---
+
+# 15. FRONTEND PAGES
+
+## A. Login page
+
+Include:
+
+- Email field
+- Password field
+- Show/hide password control
+- Submit button
+- Registration link
+- Input validation
+- Loading state
+- Clear authentication error messages
+
+## B. Registration page
+
+Include:
+
+- Full name
+- Email
+- Password
+- Confirm password
+- Validation feedback
+- Submit button
+- Login link
+- Clear duplicate-email error handling
+
+## C. Event discovery dashboard
+
+This should be the primary user-facing page.
+
+Include:
+
+- Professional navigation bar
+- Application branding
+- Welcome or discovery section
+- Search bar
+- Event filters
+- Upcoming event cards
+- Loading states
+- Empty states
+- Error states
+- Responsive card grid
+- My Bookings navigation
+- User account information
+- Logout
+
+Each event card should display:
+
+- Event name
+- Category
+- Venue
+- Date
+- Time
+- Ticket price
+- Available seats
+- Event image or an appropriate category-based visual
+- Book button
+
+The Book button must be disabled when:
+
+- The event is sold out.
+- The event has already started.
+
+## D. Event search and filtering
+
+Provide functional filters for:
+
+- Event name
+- Venue
+- Category
+- Start date
+- End date
+- Minimum price
+- Maximum price
+
+Include:
+
+- Clear filters action
+- Active filter indicators where useful
+- Search result count
+- No-results feedback
+
+Use the backend search endpoint rather than relying exclusively on client-side filtering.
+
+Debounce text-based searches when appropriate.
+
+## E. Booking dialog or page
+
+When users click Book:
+
+- Show event information.
+- Display the ticket price.
+- Allow selecting ticket quantity.
+- Show available seats.
+- Show the calculated total.
+- Provide a confirmation action.
+- Display a loading state.
+- Prevent accidental duplicate submissions.
+- Display clear success or failure feedback.
+
+Example:
+
+```text
+Event: Bengaluru Music Festival
+Ticket price: ₹499
+Quantity: 2
+Total: ₹998
+```
+
+The frontend total is a preview only. The backend must independently calculate the authoritative booking total.
+
+After booking, refresh relevant inventory and booking information.
+
+If another user has booked tickets in the meantime, handle the updated availability gracefully.
+
+## F. My Bookings page
+
+Show the authenticated user's confirmed and cancelled bookings.
+
+Include:
+
+- Event name
+- Venue
+- Event date
+- Ticket count
+- Total amount
+- Booking date
+- Booking status
+- Cancel button where eligible
+
+Use clear status indicators:
+
+- Confirmed
+- Cancelled
+- Event completed, as a derived display state if useful
+
+Do not change the stored CONFIRMED or CANCELLED status merely because an event has ended.
+
+The Cancel button must be unavailable for:
+
+- Cancelled bookings.
+- Events that have already started.
+
+Ask the user to confirm cancellation before executing it.
+
+After cancellation, update the booking status and available seats in the frontend.
+
+Provide a meaningful empty state for users who have not booked anything.
+
+## G. Administrator dashboard
+
+Build a protected administration interface.
+
+Include:
+
+- Overview of events
+- Event management list or table
+- Create event action
+- Edit event action
+- Delete event action
+- Add seats action
+- Loading and error states
+
+Useful optional summary information:
+
+- Total events
+- Upcoming events
+- Sold-out events
+- Total available seats
+
+Ensure summary metrics are based on real data and accurately labeled.
+
+## H. Create and edit event forms
+
+Include fields for:
+
+- Event code
+- Event name
+- Venue
+- Category
+- Date and time
+- Ticket price
+- Available seats
+- Description, if implemented
+
+Validate form inputs.
+
+Show backend validation errors.
+
+For editing, load existing values and follow the documented inventory update policy.
+
+## I. Add seats dialog
+
+Include:
+
+- Event name
+- Current seat availability
+- Number of seats to add
+- Updated seat availability preview
+- Confirmation action
+
+## J. Error and unauthorized pages
+
+Provide appropriate handling for:
+
+- Invalid routes
+- Unauthorized administrator access
+- Server failures
+- Network problems
+
+---
+
+# 16. UI/UX DESIGN DIRECTION
+
+The application should look like a polished modern event-discovery platform rather than a generic college CRUD project.
+
+Create a cohesive design system.
+
+## Visual direction
+
+- Modern, minimal, professional.
+- Clean layouts.
+- Strong visual hierarchy.
+- High-quality typography.
+- Consistent spacing.
+- Attractive event cards.
+- Tasteful accent colors.
+- Rounded components.
+- Subtle shadows and transitions.
+- Clear primary and secondary actions.
+- Accessible contrast.
+
+Suggested palette:
+
+- Primary: Indigo or violet
+- Accent: Teal or a complementary color
+- Background: Light neutral
+- Text: Deep slate
+- Success: Green
+- Warning: Amber
+- Error: Red
+
+Adjust this palette if a different cohesive design better suits the application.
+
+Avoid excessive gradients, neon colors, glassmorphism, unnecessary animation, and visual clutter.
+
+## Event visuals
+
+Use original, appropriately licensed, or locally bundled visual assets.
+
+If external images are used, verify availability and licensing and document attribution where required.
+
+Provide graceful fallbacks when images cannot be loaded.
+
+Do not make the application dependent on unreliable third-party image URLs.
+
+## Accessibility
+
+Implement:
+
+- Semantic HTML
+- Associated form labels
+- Keyboard-accessible controls
+- Visible focus states
+- Accessible dialog behavior
+- Descriptive alternative text
+- Appropriate color contrast
+- Screen-reader-friendly feedback
+
+## Interaction quality
+
+Every interactive element must work.
+
+Provide:
+
+- Hover states
+- Disabled states
+- Loading indicators
+- Toast or inline notifications
+- Skeleton loaders where useful
+- Confirmation dialogs
+- Helpful empty states
+
+Do not sacrifice functionality for appearance.
+
+---
+
+# 17. TEST-DRIVEN DEVELOPMENT — STRICT REQUIREMENT
+
+Incubyte explicitly requires Test-Driven Development.
+
+This is a mandatory assessment criterion.
+
+Do not implement all functionality first and write tests afterward.
+
+For each meaningful backend feature, follow genuine Red-Green-Refactor cycles.
+
+## RED
+
+1. Define the expected behavior.
+2. Write an automated test before the functionality exists.
+3. Run the test.
+4. Observe that it fails for the expected reason.
+5. Commit the failing test.
+
+## GREEN
+
+1. Implement the minimum correct functionality necessary.
+2. Run the relevant tests.
+3. Verify the tests pass.
+4. Commit the implementation.
+
+## REFACTOR
+
+1. Improve naming, structure, readability, and duplication where warranted.
+2. Keep behavior unchanged.
+3. Run the tests again.
+4. Commit meaningful refactoring separately.
+
+Repeat this process throughout development.
+
+A separate refactoring commit is not necessary when no meaningful refactoring is needed. Do not invent meaningless changes solely to create a commit.
+
+Infrastructure setup and project scaffolding may be completed before feature-level TDD begins.
+
+Do not simulate a TDD history after implementing everything.
+
+Do not manufacture failing test logs.
+
+Do not backdate commits.
+
+Do not rewrite or squash away the genuine Red-Green-Refactor history.
+
+Use actual development steps and actual test executions.
+
+---
+
+# 18. REQUIRED TEST COVERAGE
+
+Implement meaningful unit and integration tests, especially for backend business rules.
+
+Prefer behavior-oriented tests instead of tests tightly coupled to implementation details.
+
+## Authentication tests
+
+- Register successfully.
+- Reject invalid email.
+- Reject missing required fields.
+- Reject insufficiently secure passwords according to the chosen validation policy.
+- Reject duplicate email.
+- Verify passwords are hashed.
+- Verify registration does not expose password hashes.
+- Verify public registration cannot create an administrator.
+- Log in successfully.
+- Reject incorrect password.
+- Reject unknown email.
+- Reject missing authentication tokens.
+- Reject invalid JWTs.
+- Reject expired JWTs.
+
+## Event tests
+
+- Admin can create an event.
+- Regular user cannot create an event.
+- Unauthenticated user cannot create an event.
+- Duplicate event codes are rejected.
+- Invalid event payloads are rejected.
+- Upcoming events are listed.
+- Past events are excluded.
+- Sold-out upcoming events remain discoverable.
+- Events are sorted chronologically.
+- Search by event name.
+- Search by venue.
+- Search by category.
+- Filter by date range.
+- Filter by price range.
+- Combine multiple filters.
+- Return no results for unmatched searches.
+- Reject invalid filter ranges.
+- Admin can update an event.
+- Admin can retain an event's existing code.
+- Reject updates using another event's code.
+- Regular user cannot update events.
+- Return an appropriate error for nonexistent events.
+- Admin can delete eligible events.
+- Regular user cannot delete events.
+- Event deletion preserves booking integrity.
+
+## Booking tests
+
+- Book one ticket successfully.
+- Book multiple tickets successfully.
+- Booking reduces available seats correctly.
+- Booking the exact remaining seat count succeeds.
+- Booking a sold-out event fails.
+- Reject zero tickets.
+- Reject negative tickets.
+- Reject fractional tickets.
+- Reject invalid string values.
+- Reject missing ticket count.
+- Reject requests exceeding available seats.
+- Reject booking past events.
+- Reject booking at the event start-time boundary.
+- Reject booking nonexistent events.
+- Failed booking leaves inventory unchanged.
+- Failed booking does not create a booking record.
+- Total price is calculated correctly.
+- Booking stores the correct user.
+- Booking stores the correct event.
+- Booking stores the correct timestamp.
+- Successful booking has CONFIRMED status.
+- Changing event price does not modify historical booking totals.
+- Concurrent bookings cannot oversell available seats.
+- Transaction failure does not leave inconsistent inventory.
+
+## Cancellation tests
+
+- Booking owner can cancel an eligible booking.
+- Cancellation changes status to CANCELLED.
+- Cancellation restores the correct seat count.
+- Cancelling twice fails.
+- Cancelling twice does not restore seats twice.
+- Another user cannot cancel the booking.
+- Unauthenticated users cannot cancel bookings.
+- Cancellation after event start fails.
+- Cancellation at the event start-time boundary fails.
+- Cancelling nonexistent bookings returns an appropriate error.
+- Failed cancellation does not change inventory.
+- Simultaneous cancellation requests do not restore inventory twice.
+
+## Add-seats tests
+
+- Admin can add seats.
+- Seats increase by the correct amount.
+- Regular user cannot add seats.
+- Unauthenticated user cannot add seats.
+- Reject negative seats.
+- Reject zero seats.
+- Reject fractional seats.
+- Reject invalid input.
+- Reject nonexistent events.
+
+## Booking history tests
+
+- User can retrieve personal bookings.
+- User cannot retrieve another user's bookings.
+- Confirmed bookings appear correctly.
+- Cancelled bookings appear correctly.
+- User with no bookings receives an empty list.
+
+## Frontend tests
+
+Test meaningful interactions such as:
+
+- Login form validation.
+- Registration form validation.
+- Event cards display correctly.
+- Search filters function correctly.
+- Sold-out events have disabled Book buttons.
+- Ticket quantity changes update the price preview.
+- Invalid ticket quantities are prevented.
+- Booking errors are displayed.
+- Cancelled bookings have disabled cancellation controls.
+- Admin navigation is restricted to administrator users.
+- Loading and empty states are displayed.
+
+## End-to-end tests
+
+Use Playwright to verify complete critical workflows against the real application.
+
+### User journey
+
+1. Register.
+2. Log in.
+3. Browse events.
+4. Search and filter.
+5. Select an event.
+6. Book multiple tickets.
+7. View My Bookings.
+8. Cancel the booking.
+9. Verify restored seat availability.
+
+### Administrator journey
+
+1. Log in as administrator.
+2. Create an event.
+3. Update event details.
+4. Add seats.
+5. Delete an eligible event.
+
+### Security journey
+
+1. Log in as a regular user.
+2. Attempt to access protected admin functionality.
+3. Verify access is denied.
+
+Use isolated test data.
+
+Avoid flaky tests caused by shared state, arbitrary sleep delays, or uncontrolled clock dependencies.
+
+Use injectable time providers or controlled clocks where they improve deterministic testing.
+
+---
+
+# 19. COVERAGE AND TEST REPORTS
+
+Aim for high, meaningful coverage.
+
+Suggested engineering targets:
+
+- Backend business logic: 90% or higher where practical.
+- Overall backend coverage: 80% or higher where practical.
+- Frontend: prioritize meaningful interaction coverage.
+
+These percentages are aspirational targets, not official numeric requirements from Incubyte.
+
+Do not artificially inflate coverage with meaningless assertions.
+
+Generate actual reports from executed tests.
+
+Where supported, generate:
+
+- Test execution summary
+- Coverage summary
+- HTML coverage report
+- Machine-readable test report
+- Playwright report
+
+Save useful deliverable reports in:
+
+```text
+test-reports/
+```
+
+Ensure the final report includes:
+
+- Actual number of tests.
+- Actual number of passing tests.
+- Actual number of failing tests.
+- Skipped tests, if any.
+- Actual coverage percentages.
+- Commands used to reproduce results.
+- Relevant environment or execution limitations.
+
+Do not claim a test passed unless it was executed successfully.
+
+Do not fabricate results.
+
+---
+
+# 20. GIT AND VERSION CONTROL — STRICT REQUIREMENT
+
+Initialize a completely fresh Git repository for this assessment.
+
+The first commit must be genuinely created after receiving the assessment.
+
+Do not reuse repositories from previous Incubyte assessments, including Sweet Shop or Car Dealership katas.
+
+Verify the workspace before initializing Git.
+
+If the workspace already contains an unrelated repository, create the project in a new directory rather than modifying or deleting unrelated history.
+
+Make frequent, descriptive commits throughout development.
+
+Follow conventional commit-style messages where useful.
+
+Example sequence:
+
+```text
+chore: initialize assessment repository
+
+chore: configure TypeScript and testing environment
+
+test: add failing registration validation tests
+
+feat: implement user registration
+
+refactor: separate authentication validation logic
+
+test: add failing login tests
+
+feat: implement JWT authentication
+
+test: add failing event creation tests
+
+feat: implement administrator event creation
+
+test: add failing duplicate event code tests
+
+feat: enforce unique event codes
+
+test: add failing event search tests
+
+feat: implement event search and filters
+
+test: add failing booking and inventory tests
+
+feat: implement transactional ticket booking
+
+test: add failing concurrent booking test
+
+feat: prevent concurrent ticket overselling
+
+test: add failing cancellation tests
+
+feat: implement transactional booking cancellation
+
+refactor: simplify booking service responsibilities
+
+test: add failing administrator seat adjustment tests
+
+feat: implement add-seats endpoint
+
+feat: implement React authentication experience
+
+feat: implement event discovery dashboard
+
+feat: implement booking workflow
+
+feat: implement booking history and cancellation
+
+feat: implement administrator event management
+
+test: verify end-to-end user and administrator workflows
+
+fix: resolve issues identified during integration testing
+
+docs: document application architecture and local setup
+
+docs: add actual test reports and application screenshots
+
+docs: document AI usage and include available conversation history
+```
+
+This is an illustrative sequence.
+
+Create commits based on actual work, not a premanufactured history.
+
+Do not create fake test commits after functionality has already been implemented.
+
+Do not make one giant final commit containing the entire application.
+
+Before every commit:
+
+- Inspect the staged changes.
+- Ensure no secrets are staged.
+- Ensure the changes represent a meaningful development step.
+- Add required AI co-authorship trailers.
+
+---
+
+# 21. MANDATORY AI CO-AUTHORSHIP
+
+Incubyte explicitly encourages AI usage but requires complete transparency.
+
+Every commit where AI was used must contain the appropriate AI co-author trailer.
+
+This includes:
+
+- Scaffolding
+- Architecture
+- Boilerplate generation
+- Test creation
+- Feature implementation
+- Debugging
+- Refactoring
+- Documentation
+- UI design
+- Configuration
+
+Use the exact trailer pattern specified in the assessment:
+
+```text
+Co-authored-by: AI Tool Name <AI@users.noreply.github.com>
+```
+
+Replace AI Tool Name with the actual tool used.
+
+Examples:
+
+```text
+Co-authored-by: ChatGPT <AI@users.noreply.github.com>
+```
+
+```text
+Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>
+```
+
+```text
+Co-authored-by: Google Antigravity <AI@users.noreply.github.com>
+```
+
+If multiple AI tools materially contributed to a commit, include the relevant co-author trailers.
+
+Follow the assessment's instruction to place two empty lines before the co-author trailer block.
+
+Example:
+
+```text
+feat: implement transactional booking service
+
+Implement atomic inventory updates and booking persistence.
+Used an AI coding agent to assist with implementation and
+transaction conflict handling.
+
+Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>
+```
+
+Use the actual AI tool identity rather than arbitrarily choosing one.
+
+Because the initial implementation instructions were prepared with ChatGPT assistance, disclose that contribution in the README and attribute it in relevant commits.
+
+Do not configure Git to impersonate a different human author.
+
+Do not fabricate an author's identity.
+
+If Git author information is missing, ask the candidate to configure it before creating commits.
+
+---
+
+# 22. MANDATORY AI CONVERSATION HISTORY
+
+Create a folder named exactly:
+
+```text
+prompts/
+```
+
+It must exist at the root of the repository.
+
+The official assignment requires the complete history of every AI conversation used for this assessment.
+
+Preserve AI conversations exactly as the respective tools export or save them.
+
+Accepted examples include:
+
+- .md
+- .json
+- .jsonl
+- .txt
+- Public share links
+
+Do not:
+
+- Summarize conversations.
+- Rewrite conversations.
+- Convert an available native export into a different format.
+- Remove inconvenient or unsuccessful exchanges.
+- Include only successful prompts.
+- Invent conversation history.
+- Generate synthetic conversations and present them as real.
+- Claim the folder is complete when sessions are missing.
+
+Credentials, personal information, and local file paths may be redacted, as permitted by the assessment.
+
+If the AI tool cannot export or store its history, include a complete copy of the conversation in a file and name the tool.
+
+If the current agent can access its actual conversation export, include it in its native format.
+
+If the current agent cannot access or export its own conversation, clearly document that limitation and provide precise instructions for the candidate to export it manually.
+
+The candidate's original ChatGPT conversation used to understand this assessment and generate this master prompt must also be included.
+
+A possible organization is:
+
+```text
+prompts/
+├── chatgpt/
+│   └── original-assessment-conversation
+├── codex/
+│   └── actual-agent-session-exports
+├── antigravity/
+│   └── actual-agent-session-exports
+└── README.md
+```
+
+Only create tool-specific folders for tools actually used.
+
+A README may describe the folder's organization, but it must not replace the original conversations.
+
+Before final submission, verify that all AI sessions are included.
+
+Review exported sessions for credentials and personal information before making the repository public.
+
+This is a mandatory deliverable. Missing or edited history may result in rejection.
+
+---
+
+# 23. CLEAN CODE AND SOFTWARE CRAFTSMANSHIP
+
+Apply clean coding principles throughout the project.
+
+Follow:
+
+- SOLID principles
+- Separation of concerns
+- Meaningful naming
+- Single responsibility
+- Appropriate abstraction
+- DRY without premature abstraction
+- KISS
+- YAGNI
+- Explicit error handling
+- Type safety
+
+Controllers should primarily handle HTTP concerns.
+
+Services should contain application and business logic.
+
+Database access should be isolated where doing so improves readability, testing, and maintainability.
+
+Validation should be centralized appropriately.
+
+Keep frontend components focused and reusable.
+
+Avoid:
+
+- Giant controllers.
+- Giant React components.
+- Duplicate business logic.
+- Excessive nested conditionals.
+- Unnecessary design patterns.
+- Unnecessary microservices.
+- Magic numbers.
+- Unexplained constants.
+- Overuse of the TypeScript any type.
+- Empty catch blocks.
+- Suppressing compiler or lint errors without justification.
+- Comments that merely repeat the code.
+- Dead code.
+- Unused dependencies.
+- Overengineering.
+
+Use comments to explain non-obvious reasoning, transaction safety, and important business decisions.
+
+The candidate must be able to understand and explain every important architectural choice.
+
+Favor readable solutions over clever but difficult-to-understand implementations.
+
+---
+
+# 24. LOCAL DEVELOPMENT EXPERIENCE
+
+Provide a straightforward local setup.
+
+Prefer npm workspaces or clearly documented independent package scripts.
+
+Provide commands equivalent to:
+
+```bash
+npm install
+npm run db:migrate
+npm run db:seed
+npm run dev
+npm run test
+npm run test:coverage
+npm run test:e2e
+npm run lint
+npm run typecheck
+npm run build
+```
+
+Ensure every documented script actually exists and works.
+
+Include appropriate example environment configuration files.
+
+Document:
+
+- Required Node.js version.
+- Required package manager.
+- Dependency installation.
+- Environment configuration.
+- Database migration.
+- Database seeding.
+- Backend startup.
+- Frontend startup.
+- Local URLs.
+- Administrator initialization.
+- Test execution.
+- Production builds.
+
+Where practical, provide a root command that starts both the backend and frontend.
+
+Minimize manual setup requirements.
+
+Verify the setup using a clean installation or fresh checkout if possible.
+
+---
+
+# 25. CONTINUOUS INTEGRATION
+
+Implement a GitHub Actions workflow that runs on pushes and pull requests.
+
+The CI workflow should execute:
+
+1. Dependency installation using the lockfile.
+2. Prisma client generation where necessary.
+3. Test database initialization.
+4. Linting.
+5. Type checking.
+6. Backend automated tests.
+7. Frontend automated tests.
+8. Production builds.
+
+Add end-to-end tests to CI if practical and reliable.
+
+Use isolated test configuration.
+
+Do not require real production credentials to run the test suite.
+
+Ensure secrets are not exposed in workflow logs.
+
+Do not claim the GitHub Actions workflow passed unless it actually ran successfully on GitHub.
+
+If only verified locally, describe it as locally verified.
+
+---
+
+# 26. README DOCUMENTATION — MANDATORY
+
+Create a comprehensive, professional README.md at the repository root.
+
+The README must include the following sections.
+
+## Project title and introduction
+
+Explain:
+
+- What the Event Ticket Booking System does.
+- Its purpose.
+- Its key capabilities.
+
+## Features
+
+Describe:
+
+- Authentication.
+- Event discovery.
+- Search and filtering.
+- Ticket booking.
+- Cancellation.
+- Administrator functionality.
+- Business rule enforcement.
+
+## Technology stack
+
+List the selected technologies and briefly explain important choices.
+
+## Architecture
+
+Explain:
+
+- Frontend architecture.
+- Backend architecture.
+- Database relationships.
+- Authentication flow.
+- Booking transaction flow.
+- Cancellation transaction flow.
+
+A Mermaid diagram may be included where useful.
+
+## Project structure
+
+Provide a concise directory overview.
+
+## Getting started
+
+Include complete, tested instructions to run the application locally.
+
+## Environment variables
+
+Document required configuration without exposing real secrets.
+
+## Database setup
+
+Explain:
+
+- Database choice.
+- Migrations.
+- Seed data.
+- Administrator initialization.
+
+## API documentation
+
+Document all required endpoints, including:
+
+- HTTP method.
+- Endpoint path.
+- Authentication requirements.
+- Admin requirements.
+- Request examples.
+- Response examples.
+- Error conditions.
+
+## Business rules
+
+Explain all official assignment rules and any additional engineering decisions.
+
+## Testing
+
+Explain:
+
+- TDD workflow.
+- How to run tests.
+- Actual test results.
+- Coverage.
+- Unit, integration, and end-to-end testing.
+
+Link to the actual test reports.
+
+## Screenshots
+
+Embed actual screenshots of the working application.
+
+## Security and design decisions
+
+Explain important choices such as:
+
+- Password hashing.
+- JWT authentication.
+- Role-based authorization.
+- Transactional booking.
+- Concurrency handling.
+- Historical price preservation.
+- Event deletion policy.
+- Timezone handling.
+
+## My AI Usage
+
+This heading must appear exactly as:
+
+```text
+My AI Usage
+```
+
+Describe:
+
+- Every AI tool actually used.
+- How each tool contributed.
+- How AI assisted with assessment interpretation.
+- Architecture and planning assistance.
+- Implementation assistance.
+- Test generation.
+- Debugging.
+- UI/UX design.
+- Documentation.
+- How AI-generated work was verified.
+- The limitations and risks of AI-generated code.
+- The location of complete AI conversation history.
+
+Do not claim the candidate personally reviewed, wrote, tested, or modified code unless that actually happened.
+
+Write factual descriptions of the agent's contributions.
+
+Provide a clearly identified space for the candidate to add their genuine personal reflection on how AI affected their workflow.
+
+Do not fabricate that personal reflection.
+
+The final candidate must review and complete this section before submission.
+
+## Known limitations and future improvements
+
+Document genuine limitations honestly.
+
+Examples of possible future improvements, if applicable:
+
+- Distributed deployment using PostgreSQL.
+- Additional observability.
+- Email notifications.
+- Payment gateway integration.
+- Event recommendations.
+
+Do not list unimplemented mandatory functionality as acceptable future work.
+
+## Deployment
+
+Include the live deployment link only if one actually exists and has been verified.
+
+Otherwise, explain how to run the project locally and note that deployment is optional.
+
+---
+
+# 27. APPLICATION SCREENSHOTS — MANDATORY
+
+Run the actual backend and frontend.
+
+Use browser automation or an available browser to capture real screenshots of the working application.
+
+Save screenshots in:
+
+```text
+screenshots/
+```
+
+Suggested screenshots:
+
+```text
+01-login.png
+02-registration.png
+03-event-dashboard.png
+04-event-search.png
+05-booking-dialog.png
+06-my-bookings.png
+07-cancelled-booking.png
+08-admin-dashboard.png
+09-create-event.png
+10-mobile-dashboard.png
+```
+
+Capture representative states with realistic seeded data.
+
+Include desktop and mobile views where possible.
+
+Screenshots must depict the actual implemented application.
+
+Do not generate fake screenshots.
+
+Do not use design mockups as evidence of functionality.
+
+Do not include private credentials or sensitive personal information.
+
+Embed the important screenshots in README.md.
+
+If browser tooling is unavailable, report that limitation and provide exact instructions for capturing the missing screenshots manually.
+
+Do not claim screenshots exist when they do not.
+
+---
+
+# 28. OPTIONAL DEPLOYMENT — BROWNIE POINTS
+
+Deployment is optional according to the official assignment.
+
+Prioritize all mandatory requirements first.
+
+If time, available tools, and authorized account access permit, deploy the application.
+
+Possible deployment platforms:
+
+- Vercel
+- Netlify
+- Render
+- Railway
+- AWS
+
+Ensure the selected architecture supports:
+
+- A running frontend.
+- A running backend.
+- Persistent database storage.
+- Secure environment variables.
+- Correct CORS configuration.
+- Production database migrations.
+- Authentication.
+
+Do not deploy SQLite to a temporary or ephemeral filesystem without addressing persistence.
+
+If necessary, use a persistent volume or migrate to a suitable hosted database.
+
+Verify the deployed application by performing real requests and testing critical workflows.
+
+Do not provide fabricated deployment links.
+
+Do not spend substantial time on optional deployment while required functionality or documentation remains incomplete.
+
+---
+
+# 29. SCOPE CONTROL
+
+The following are not required by the official assessment:
+
+- Payment gateway integration.
+- Real money transactions.
+- QR-code ticket scanning.
+- Individual seat maps.
+- Email delivery.
+- SMS notifications.
+- Social login.
+- Recommendation engines.
+- Microservices.
+- Kubernetes.
+- Real-time chat.
+- Complex analytics.
+
+Do not implement these before completing all mandatory requirements.
+
+A simple, reliable, maintainable implementation is preferable to an ambitious but incomplete one.
+
+---
+
+# 30. IMPLEMENTATION ORDER
+
+Execute the project in the following priority order.
+
+## Phase 1: Foundation
+
+- Inspect environment.
+- Initialize a new repository.
+- Configure TypeScript.
+- Configure linting and formatting.
+- Configure testing.
+- Configure Prisma and SQLite.
+- Create database migrations.
+- Establish application structure.
+- Create initial Git commits with AI attribution.
+
+## Phase 2: Authentication using TDD
+
+- Registration tests.
+- Registration implementation.
+- Login tests.
+- Login implementation.
+- Authentication middleware.
+- Role-based authorization.
+- Administrator seed configuration.
+
+## Phase 3: Event management using TDD
+
+- Event creation.
+- Unique event codes.
+- Upcoming event listing.
+- Search and filters.
+- Event updates.
+- Event deletion.
+
+## Phase 4: Booking system using TDD
+
+- Ticket quantity validation.
+- Inventory validation.
+- Event start-time validation.
+- Booking persistence.
+- Historical pricing.
+- Atomic inventory decrement.
+- Concurrency protection.
+
+## Phase 5: Cancellation and inventory using TDD
+
+- Booking ownership.
+- Booking cancellation.
+- Seat restoration.
+- Repeated cancellation prevention.
+- Add-seats endpoint.
+- Booking history.
+- Transaction integrity tests.
+
+## Phase 6: Frontend
+
+- Design system.
+- Shared components.
+- Authentication pages.
+- Protected routing.
+- Event dashboard.
+- Search and filters.
+- Booking dialog.
+- My Bookings.
+- Administrator dashboard.
+- Event forms.
+- Add-seats dialog.
+
+## Phase 7: Integration and QA
+
+- Connect all frontend flows to the real API.
+- Run complete backend tests.
+- Run frontend tests.
+- Run end-to-end tests.
+- Test mobile layouts.
+- Investigate and fix defects.
+- Verify security controls.
+- Run linting and type checking.
+- Run production builds.
+
+## Phase 8: Submission deliverables
+
+- Generate actual test reports.
+- Capture actual screenshots.
+- Write README.
+- Document AI usage.
+- Preserve available conversation history.
+- Verify Git commit history.
+- Verify AI co-authorship.
+- Verify repository cleanliness.
+
+## Phase 9: Optional deployment
+
+Perform only after the mandatory requirements are satisfied.
+
+## Phase 10: Final audit
+
+Perform a complete requirement-by-requirement review against the official assessment.
+
+---
+
+# 31. FINAL MANUAL QA SCENARIOS
+
+Before declaring the project complete, verify the following against the running application.
+
+## Scenario A: Successful booking
+
+- Event has 100 seats.
+- Ticket price is ₹499.
+- User books 2 tickets.
+- Booking is confirmed.
+- Total is ₹998.
+- Available seats become 98.
+- Booking appears in My Bookings.
+
+## Scenario B: Insufficient inventory
+
+- Event has 3 seats.
+- User attempts to book 4 tickets.
+- Request fails.
+- Available seats remain 3.
+- No booking is created.
+
+## Scenario C: Successful cancellation
+
+- User has booked 2 tickets.
+- Event has not started.
+- User cancels.
+- Booking becomes CANCELLED.
+- Exactly 2 seats are restored.
+
+## Scenario D: Repeated cancellation
+
+- User attempts to cancel an already cancelled booking.
+- Request fails.
+- Seat availability remains unchanged.
+
+## Scenario E: Past event
+
+- Attempt to book an event that has already started.
+- Backend rejects the request.
+
+## Scenario F: Unauthorized access
+
+- Regular user attempts an administrator operation.
+- Backend rejects the request.
+
+## Scenario G: Historical price
+
+- User books at ₹499 per ticket.
+- Administrator updates price to ₹599.
+- Existing booking retains its original total.
+
+## Scenario H: Duplicate event code
+
+- Administrator attempts to create or update an event using another event's code.
+- Backend rejects the operation with a clear error.
+
+## Scenario I: Concurrent booking
+
+- Multiple users request more combined tickets than are available.
+- Successful bookings never exceed inventory.
+- Available seats never become negative.
+
+## Scenario J: Persistence
+
+- Create events and bookings.
+- Restart the application.
+- Verify that data remains stored in the persistent database.
+
+## Scenario K: Search
+
+- Search by each individual supported filter.
+- Combine multiple filters.
+- Verify accurate results and empty-state handling.
+
+## Scenario L: Mobile usability
+
+- Open application at mobile viewport size.
+- Verify login, browsing, booking, cancellation, and relevant navigation remain usable.
+
+---
+
+# 32. FINAL SUBMISSION CHECKLIST
+
+Do not declare the assignment submission-ready until all applicable mandatory items are verified.
+
+## Application
+
+- [ ] Working full-stack application.
+- [ ] Persistent database.
+- [ ] User registration.
+- [ ] User login.
+- [ ] JWT authentication.
+- [ ] Role-based authorization.
+- [ ] All 11 required API endpoints.
+- [ ] Unique event codes.
+- [ ] Event discovery.
+- [ ] Event search and filtering.
+- [ ] Ticket booking.
+- [ ] Booking history.
+- [ ] Booking cancellation.
+- [ ] Administrator event creation.
+- [ ] Administrator event editing.
+- [ ] Administrator event deletion.
+- [ ] Administrator seat addition.
+- [ ] All official business rules.
+- [ ] Responsive React and Tailwind frontend.
+
+## Engineering
+
+- [ ] Genuine Red-Green-Refactor development history.
+- [ ] Meaningful backend tests.
+- [ ] Integration tests.
+- [ ] Frontend tests.
+- [ ] Critical end-to-end tests.
+- [ ] Actual passing test results.
+- [ ] Transactional booking.
+- [ ] Transactional cancellation.
+- [ ] Inventory concurrency protection.
+- [ ] Lint checks.
+- [ ] Type checks.
+- [ ] Successful production build.
+- [ ] No committed credentials.
+
+## Deliverables
+
+- [ ] Completely fresh Git repository.
+- [ ] Meaningful descriptive commits.
+- [ ] AI co-authorship on every applicable commit.
+- [ ] Comprehensive README.md.
+- [ ] Complete local setup instructions.
+- [ ] Mandatory My AI Usage section.
+- [ ] Actual application screenshots.
+- [ ] Actual test report.
+- [ ] Root prompts/ folder.
+- [ ] Complete AI conversation history.
+- [ ] Accessible public GitHub repository link or verified Git bundle.
+
+## Optional
+
+- [ ] GitHub Actions CI.
+- [ ] Verified live deployment.
+- [ ] Live demonstration link.
+
+Treat unverified or incomplete items honestly.
+
+---
+
+# 33. GIT BUNDLE SUBMISSION
+
+The official assignment permits either a public GitHub repository or a Git bundle.
+
+If the candidate prefers not to publish their code publicly, prepare instructions for generating a Git bundle.
+
+Once all required files are committed, the command is:
+
+```bash
+git bundle create Yash-Pandey.bundle --all
+```
+
+Verify it:
+
+```bash
+git bundle verify Yash-Pandey.bundle
+```
+
+Ensure all required deliverables have been committed before creating the bundle.
+
+Uncommitted files will not be included.
+
+Do not place the generated bundle inside Git tracking in a way that unnecessarily duplicates the repository.
+
+Provide the candidate with the exact bundle location if one is created.
+
+Do not claim to have uploaded the bundle unless the upload actually occurred with authorization.
+
+---
+
+# 34. CANDIDATE KNOWLEDGE TRANSFER
+
+The candidate may be interviewed about the submitted project.
+
+Create a concise but technically useful document such as:
+
+```text
+docs/PROJECT_WALKTHROUGH.md
+```
+
+Explain:
+
+- How the application starts.
+- How a request moves through the backend.
+- How authentication works.
+- How administrator authorization works.
+- How database models relate.
+- How event searching works.
+- How booking transactions prevent overselling.
+- How cancellation avoids restoring seats twice.
+- How historical ticket pricing is preserved.
+- Why SQLite was selected.
+- Why the chosen architecture was selected.
+- How tests are structured.
+- Examples of genuine Red-Green-Refactor cycles.
+- Important engineering tradeoffs.
+- Limitations.
+- Possible future improvements.
+- How AI contributed to development.
+
+Include actual source file references so the candidate can inspect the implementation.
+
+Recommend one particularly meaningful function, service, or module that the candidate should understand deeply before the interview.
+
+Do not fabricate personal accomplishments or imply that the candidate independently wrote AI-generated code.
+
+The candidate must review, understand, verify, and take responsibility for the final submission.
+
+---
+
+# 35. GOOGLE FORM SUBMISSION PREPARATION
+
+The final assessment submission form requires the candidate to provide:
+
+- Full name.
+- Email.
+- Contact number.
+- Diploma/Bachelor's CGPI.
+- Post Graduation CGPI, if applicable.
+- GitHub profile link.
+- Assessment submission link.
+- Optional relevant demonstration link.
+- Resume.
+
+The form also contains three descriptive questions.
+
+## Question 1
+
+Show us one function, class, file or project you've written that you're proud of (GitHub link). Why are you proud of it, and what would you still improve?
+
+Identify a suitable candidate-owned code contribution or project component for discussion.
+
+Explain its engineering significance, tradeoffs, and improvement opportunities.
+
+Do not fabricate authorship or personal experience.
+
+## Question 2
+
+A feature works on your laptop but fails for 1 in 20 users in production, and there are no error messages. How would you investigate?
+
+Provide useful discussion points about:
+
+- Reproduction.
+- Environment comparison.
+- Observability.
+- Logging.
+- Correlation IDs.
+- User-specific conditions.
+- Browser and network differences.
+- Hypothesis-driven debugging.
+- Regression testing.
+
+## Question 3
+
+You're given a task in a language or framework you have never used, and it's due in 3 days. Describe how you'd spend the first day.
+
+Provide useful discussion points about:
+
+- Understanding requirements.
+- Defining deliverables.
+- Reading official documentation.
+- Building a small proof of concept.
+- Identifying risks.
+- Timeboxing learning.
+- Writing tests.
+- Seeking feedback.
+- Planning implementation.
+
+These discussion points may be recorded in the walkthrough document.
+
+The candidate should write their final answers authentically.
+
+Do not fill in unknown personal details.
+
+Do not upload a resume or submit the Google Form on the candidate's behalf without authorization.
+
+---
+
+# 36. FINAL OUTPUT EXPECTATIONS
+
+After completing implementation, provide a structured handover report.
+
+Include:
+
+## Project status
+
+- Project name.
+- Technology stack.
+- Repository location.
+- Implemented features.
+- Any incomplete features.
+
+## Startup commands
+
+Provide exact commands to:
+
+- Install dependencies.
+- Configure environment variables.
+- Run migrations.
+- Seed the database.
+- Start the backend.
+- Start the frontend.
+- Run tests.
+
+## Application URLs
+
+Provide verified local frontend and backend URLs.
+
+## Testing results
+
+Report:
+
+- Actual test counts.
+- Passed tests.
+- Failed tests.
+- Skipped tests.
+- Actual coverage.
+- End-to-end results.
+- Lint status.
+- Type-check status.
+- Build status.
+
+## Git summary
+
+Report:
+
+- Actual number of commits.
+- Examples of genuine TDD commit sequences.
+- AI co-authorship status.
+- Working tree status.
+
+## Deliverables
+
+List the actual locations of:
+
+- README.
+- Screenshots.
+- Test reports.
+- AI conversation history.
+- Project walkthrough.
+- Git bundle, if created.
+
+## Remaining manual actions
+
+Explicitly identify anything requiring the candidate's attention, including:
+
+- Exporting AI conversations.
+- Reviewing and completing My AI Usage reflection.
+- Configuring GitHub access.
+- Publishing the repository.
+- Verifying public links.
+- Completing Google Form answers.
+- Uploading the resume.
+- Submitting before the deadline.
+
+## Requirement traceability
+
+Provide a requirement-by-requirement audit showing:
+
+- Requirement.
+- Implementation location.
+- Related automated tests.
+- Verification status.
+
+Mark each item as:
+
+- PASS
+- FAIL
+- NOT VERIFIED
+- MANUAL ACTION REQUIRED
+
+Do not mark an item PASS without supporting evidence.
+
+---
+
+# 37. NON-NEGOTIABLE QUALITY RULES
+
+Throughout this project:
+
+- Never fabricate test results.
+- Never fabricate Git history.
+- Never fabricate AI conversation history.
+- Never fabricate screenshots.
+- Never fabricate deployment links.
+- Never conceal AI contributions.
+- Never copy another candidate's submission.
+- Never commit credentials.
+- Never implement fake core functionality.
+- Never mark incomplete work as complete.
+- Never bypass tests merely to obtain a passing result.
+- Never weaken validation to make a test pass.
+- Never remove legitimate failing tests to hide a defect.
+- Never sacrifice mandatory functionality for optional features.
+
+If a requirement cannot be completed, state precisely what is missing, why it is missing, and how the candidate can complete it.
+
+The goal is a genuinely working, maintainable, thoroughly tested application developed through transparent AI-assisted software craftsmanship.
+
+---
+
+# BEGIN IMPLEMENTATION
+
+Start by inspecting the current working directory and available development environment.
+
+Read the official assessment PDF if present.
+
+Create a concise implementation plan mapped to every official requirement.
+
+Then immediately begin executing the plan.
+
+Initialize a completely fresh Git repository and establish the development foundation.
+
+Proceed incrementally through genuine Red-Green-Refactor cycles, creating appropriately attributed Git commits as you work.
+
+Build the complete backend, persistent database, responsive frontend, automated test suite, documentation, and submission deliverables.
+
+Continue until all mandatory requirements are implemented and verified, or an actual environment limitation prevents further progress.
+
+Do not stop at planning or scaffolding.
+
+The final result must be a functional, original, transparent, submission-ready Event Ticket Booking System that the candidate can understand, run, demonstrate, and defend during the interview.
+
+Begin now.
