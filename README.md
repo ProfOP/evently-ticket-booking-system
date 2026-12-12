@@ -124,6 +124,8 @@ The captures in `screenshots/` were taken from the running app at desktop and mo
 
 OpenAI Codex assisted with reading and mapping the assessment, project setup, design, test creation, implementation, debugging, and documentation. The candidate should review the generated code, run the project, understand the transaction and authorization paths, and complete this reflection in their own words before submission. AI assistance must not be presented as independent authorship. Commits that used Codex include the required co-author trailer.
 
+**Draft workflow reflection for the candidate to personalize:** Codex sped up initial scaffolding and helped iterate across the API, interface, and test suite. The biggest benefit was getting fast feedback while working through transactional inventory rules and browser flows. The tradeoff was needing to inspect generated changes closely, correct issues found by tests and browser runs, and verify that claims in the handover matched actual results. This draft describes the tool's contribution; the candidate should edit it to reflect their own experience and be ready to explain the code.
+
 The exact assessment prompt supplied for this work is retained in `prompts/assessment-implementation-prompt.txt`. `prompts/openai-codex-conversation.json` is the native Codex thread export; the local demo password is redacted. Review it for personal information and confirm the assessment's AI-history format before sharing publicly.
 
 ## Known limitations
