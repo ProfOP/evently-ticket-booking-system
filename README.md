@@ -2,6 +2,19 @@
 
 **Evently** is an original full-stack event discovery and ticket booking system built for the Incubyte Software Craftsperson Apprenticeship assessment, “TDD Kata: Event Ticket Booking System.” The official assessment PDF is included at the repository root.
 
+## Quick Start — Windows (One Click)
+
+**Requirements:** Windows 10/11, Node.js 22 or later, and npm 10 or later. Python and administrator privileges are not required.
+
+1. Double-click [`Start-Evently.bat`](Start-Evently.bat) in File Explorer.
+2. On first launch, the launcher installs locked dependencies if needed. If `backend/.env` does not exist, it creates local configuration from the tracked example and generates a cryptographically random JWT secret. It asks for an administrator name, email, and password (password input is hidden) only when the database has no administrator; credentials are saved to the ignored environment file and never printed in launcher logs. Keep newly chosen local administrator credentials somewhere safe for organizer sign-in.
+3. It validates configuration, generates Prisma Client, applies pending migrations, and initializes administrator/demo data only when missing. It does not reset the database. Existing accounts, bookings, events, seat availability, and administrator password hashes are preserved. It starts the API and frontend, verifies both services, then asks Windows to open the default browser at `http://localhost:5173`.
+4. Keep the launcher window open while using Evently. Press **Q** to close that window while leaving services running. Double-click [`Stop-Evently.bat`](Stop-Evently.bat) to stop the tracked Evently process tree; other Node.js applications are left alone.
+
+Subsequent starts reuse dependencies and configuration, apply only pending migrations, and skip seeding when an administrator and all nine demo events exist. Runtime logs are in `logs/launcher.log`, `logs/backend.log`, and `logs/frontend.log`; each log is capped and rotates to a `.1` backup. Temporary process metadata is in the ignored `.evently/` directory.
+
+If startup stops, read the failure message and the matching log. Install or update Node.js/npm if requested. For an invalid existing `backend/.env`, correct the named value yourself; the launcher will never replace an existing environment file or regenerate its JWT secret. For a port conflict, stop the application that owns port 4000 or 5173; the launcher never kills an unrelated process. If a service fails its health check, the browser is not opened. See [`docs/WINDOWS_LAUNCHER_QA.md`](docs/WINDOWS_LAUNCHER_QA.md) for verified scenarios and known limits.
+
 ## Features
 
 - Account registration and login with bcrypt password hashes and expiring JWTs.
@@ -86,7 +99,7 @@ npm run build
 
 ## Administrator seed
 
-The seed refuses to run without environment-provided admin credentials and does not promote public registrants. It upserts the administrator and creates nine future demonstration events across Concert, Conference, Sports, Theatre, Festival, Comedy, and Other categories. One upcoming comedy event is sold out. It leaves existing seeded event inventory and prices untouched on subsequent runs.
+The seed refuses to run without environment-provided admin credentials and never promotes a registered user. It creates an administrator only when none exists, preserves existing administrator credentials, and creates missing demonstration events across Concert, Conference, Sports, Theatre, Festival, Comedy, and Other categories. One upcoming comedy event is sold out. Existing event inventory and prices are left untouched.
 
 ## API
 

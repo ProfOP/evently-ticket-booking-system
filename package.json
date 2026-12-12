@@ -14,7 +14,8 @@
     "lint": "npm run lint --workspace backend && npm run lint --workspace frontend",
     "typecheck": "npm run typecheck --workspace backend && npm run typecheck --workspace frontend",
     "db:migrate": "npm --workspace backend run db:migrate",
-    "db:seed": "npm --workspace backend run db:seed"
+    "db:seed": "npm --workspace backend run db:seed",
+    "db:check-seed": "npm --workspace backend run db:check-seed"
   },
   "devDependencies": {
     "concurrently": "^9.2.1",

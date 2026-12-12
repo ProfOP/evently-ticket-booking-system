@@ -15,3 +15,5 @@ backend/prisma/dev.db
 !test-reports/coverage/**
 **/*.tsbuildinfo
 *.bundle
+.evently/
+logs/

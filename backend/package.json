@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "db:migrate": "node scripts/prepare-db.mjs && prisma generate && prisma migrate deploy",
     "db:dev": "node scripts/prepare-db.mjs && prisma migrate dev",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "db:check-seed": "node scripts/check-seed.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.2",
