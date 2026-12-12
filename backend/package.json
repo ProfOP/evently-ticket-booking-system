@@ -11,7 +11,7 @@
     "test:coverage": "node scripts/test.mjs --coverage",
     "lint": "eslint src tests",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "db:migrate": "node scripts/prepare-db.mjs && prisma migrate deploy",
+    "db:migrate": "node scripts/prepare-db.mjs && prisma generate && prisma migrate deploy",
     "db:dev": "node scripts/prepare-db.mjs && prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts"
   },
