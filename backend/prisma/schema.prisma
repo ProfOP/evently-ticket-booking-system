@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(USER)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  bookings     Booking[]
+
+  @@index([createdAt])
+}
+
+model Event {
+  id               String    @id @default(cuid())
+  eventCode        String    @unique
+  name             String
+  venue            String
+  category         String
+  dateTime         DateTime
+  ticketPricePaise Int
+  seatsAvailable   Int
+  description      String    @default("")
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  bookings         Booking[]
+
+  @@index([dateTime])
+  @@index([category, dateTime])
+}
+
+model Booking {
+  id                  String        @id @default(cuid())
+  userId              String
+  eventId             String
+  tickets             Int
+  totalPricePaise     Int
+  unitPricePaise      Int
+  bookedAt            DateTime      @default(now())
+  status              BookingStatus @default(CONFIRMED)
+  cancelledAt         DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  user                User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  event               Event         @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@index([userId, bookedAt])
+  @@index([eventId, status])
+}
