@@ -1,12 +1,13 @@
 # Incubyte submission checklist
 
-The local project is technically verified and packaged. The one-click Windows launcher is implemented and live-verified; see [`WINDOWS_LAUNCHER_QA.md`](WINDOWS_LAUNCHER_QA.md). The external assessment is not submitted. Candidate-owned personal information and history still need to be supplied.
+The project is technically verified and prepared for public GitHub submission. The one-click Windows launcher is implemented and live-verified; see [`WINDOWS_LAUNCHER_QA.md`](WINDOWS_LAUNCHER_QA.md). AI conversation references, native exports, and the personal AI reflection have been integrated. The external assessment has **not** been submitted; candidate-only identity, resume, link verification, and form actions remain.
 
 ## Form and upload
 
 - [ ] Enter full name, contact email, phone number, degree and CGPI, and postgraduate CGPI if applicable.
-- [ ] Add GitHub profile URL.
-- [ ] Upload the **final** `Yash-Pandey.bundle` or use a public repository link. The currently generated bundle is provisional until the missing ChatGPT history, the OpenCode/DeepSeek session export, and the personal AI reflection are committed and the bundle is regenerated.
+- [ ] Add the GitHub profile URL.
+- [ ] Submit the public repository link: <https://github.com/ProfOP/evently-ticket-booking-system>.
+- [ ] Keep the verified local `Yash-Pandey.bundle` as the alternative submission artifact. It is regenerated after the final publication commits.
 - [ ] Attach the resume.
 - [ ] Add a demo link only if one is actually deployed and verified. No live deployment is claimed.
 - [ ] Review the final uploaded artifact and submit the Google Form before the official deadline: December 13, 2026, 10:00 PM IST.
@@ -34,10 +35,10 @@ A useful code path to study is the booking transaction in `backend/src/routes/bo
 
 ## Candidate-only actions
 
-- [ ] Add the complete ChatGPT conversation to `prompts/` and update [`prompts/README.md`](../prompts/README.md).
-- [ ] Export the complete OpenCode/DeepSeek V4.1 Flash Free session used for the launcher continuation and update [`prompts/README.md`](../prompts/README.md).
+- [ ] Confirm that the ChatGPT share link opens in a signed-out browser; refresh it if the conversation continued after the link was created.
+- [ ] Confirm that the Codex share link opens and that the local exports match the sessions you used.
 - [ ] Complete the hidden first-administrator prompt once on a real Windows console, if a fresh database is used, and confirm the organizer login works.
-- [ ] Write the personal AI reflection in README's “My AI Usage” section.
 - [ ] Personally review the application and ensure you can explain the five files in [`docs/PROJECT_WALKTHROUGH.md`](PROJECT_WALKTHROUGH.md).
-- [ ] If you add history/reflection, commit it with the required AI co-author trailer, regenerate the bundle, run `git bundle verify`, and upload that new bundle.
-- [ ] Supply personal CGPI/contact/GitHub/resume details and submit the form. These are intentionally not guessed or filled in here.
+- [ ] Supply personal CGPI, contact, GitHub profile, and resume details, and submit the form. These are intentionally not guessed or filled in here.
+- [ ] After any further documentation change, commit it with the appropriate AI co-author trailer, regenerate the bundle, and run `git bundle verify`.
+- [ ] Do not commit the official assessment PDF, its extracted text, real `.env` files, SQLite databases, runtime logs, or the Git bundle.
