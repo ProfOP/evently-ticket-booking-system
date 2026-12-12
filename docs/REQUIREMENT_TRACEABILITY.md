@@ -26,5 +26,5 @@ Status reflects files, executed commands, Playwright runs, and screenshots in th
 | Playwright or browser end-to-end journeys | `e2e/` | see `test-reports/e2e-results.json`; user and organizer journeys | PASS |
 | Actual screenshots | `screenshots/` | desktop events, mobile events, desktop organizer captures | PASS |
 | Complete AI conversation history | `prompts/` | native Codex export included; local demo password redacted | PASS (review before public sharing) |
-| Public repository or verified Git bundle | Git repository | neither publishing nor bundle verification performed | MANUAL ACTION REQUIRED |
+| Public repository or verified Git bundle | Git repository | `Yash-Pandey.bundle` created and `git bundle verify` reports okay | PASS (bundle available locally) |
 | Candidate form, resume, and submission | external assessment form | not performed | MANUAL ACTION REQUIRED |

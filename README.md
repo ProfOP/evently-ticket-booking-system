@@ -138,7 +138,7 @@ The exact assessment prompt supplied for this work is retained in `prompts/asses
 
 ## Submission
 
-The repository must be published by the candidate or packaged as a Git bundle. After all required files are committed:
+The repository is packaged as `Yash-Pandey.bundle` in the workspace root and was verified with `git bundle verify`. Upload it through the assessment form, or publish the repository and share its public link:
 
 ```powershell
 git bundle create Yash-Pandey.bundle --all

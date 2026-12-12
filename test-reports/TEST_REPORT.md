@@ -30,3 +30,5 @@ An earlier online `npm audit` reported four high findings in Prisma 6's developm
 ## Scope
 
 The mobile evidence is a 390×844 browser viewport screenshot of event discovery. The full interactive journeys ran in desktop Chromium; no physical-device or full mobile booking journey is claimed. The build and local checks do not publish the app or submit the assessment.
+
+The repository was packaged as `Yash-Pandey.bundle`; `git bundle verify` confirmed the bundle contains the complete local history. The candidate still needs to upload it through the assessment form or publish a public repository and provide the corresponding link.
