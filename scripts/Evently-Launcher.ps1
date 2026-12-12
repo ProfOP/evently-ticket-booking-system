@@ -292,6 +292,7 @@ function ConvertFrom-DotEnvFile([string]$Path) {
 
 function Read-SecureText([string]$Prompt) {
     $secure = Read-Host -Prompt $Prompt -AsSecureString
+    if (-not $secure) { return '' }
     $pointer = [IntPtr]::Zero
     try {
         $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
@@ -346,10 +347,12 @@ function Get-ValidatedEnvironment {
 function Add-AdministratorCredentials($Values) {
     Write-Host ''
     Write-Host 'The database has no administrator. Enter credentials for the initial local organizer account.'
-    $name = (Read-Host 'Administrator display name').Trim()
-    $email = (Read-Host 'Administrator email address').Trim().ToLowerInvariant()
+    $nameInput = Read-Host 'Administrator display name'
+    $emailInput = Read-Host 'Administrator email address'
+    $name = if ($null -eq $nameInput) { '' } else { ([string]$nameInput).Trim() }
+    $email = if ($null -eq $emailInput) { '' } else { ([string]$emailInput).Trim().ToLowerInvariant() }
     $password = Read-SecureText 'Administrator password (at least 12 characters)'
-    if ([string]::IsNullOrWhiteSpace($name)) { throw 'Administrator display name cannot be empty.' }
+    if ([string]::IsNullOrWhiteSpace($name)) { throw 'Administrator display name cannot be empty. Run Start-Evently.bat in a console window so the first-run prompts can read input, or add ADMIN_NAME, ADMIN_EMAIL, and ADMIN_PASSWORD to backend/.env.' }
     if ($email -notmatch '^[^\s@]+@[^\s@]+\.[^\s@]+$') { throw 'Enter a valid administrator email address.' }
     if ($password.Length -lt 12) { throw 'Administrator password must contain at least 12 characters.' }
     if ($password.Contains("`r") -or $password.Contains("`n")) { throw 'Administrator password cannot contain a line break.' }
@@ -642,6 +645,9 @@ function Stop-Evently {
     if (-not (Test-ManagerRecord $metadata) -and -not (Test-RootRecord $metadata)) {
         Remove-Item -LiteralPath $script:ProcessFile -Force -ErrorAction SilentlyContinue
         Write-Host 'The saved Evently process information was stale. No unrelated process was stopped.'
+        $ports = Test-PortAvailability
+        $occupied = foreach ($port in @(4000, 5173)) { if ($ports[$port].Count -gt 0) { "port $port (PID $($ports[$port] -join ', '))" } }
+        if ($occupied) { Write-Host "Port $($occupied -join ' and ') is still in use by a process this launcher cannot verify. Inspect it before stopping anything manually." }
         Write-LauncherLog 'Removed stale process metadata after PID and process-start checks failed.'
         return
     }
