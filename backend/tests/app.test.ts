@@ -51,6 +51,12 @@ describe('Evently REST API', () => {
     expect(response.body.success).toBe(false);
   });
 
+  it('returns basic process health without authentication', async () => {
+    const response = await request(app).get('/api/health');
+    expect(response.status).toBe(200);
+    expect(response.body.data.status).toBe('ok');
+  });
+
   it('registers ordinary users and prevents privilege escalation', async () => {
     const response = await register('Asha Rao', 'ASHA@example.com');
     expect(response.status).toBe(201);
@@ -81,6 +87,43 @@ describe('Evently REST API', () => {
     expect((await request(app).post(`/api/events/${first.body.data.id}/add-seats`).set('Authorization', `Bearer ${user.body.data.token}`).send({ seats: 3 })).status).toBe(403);
     const updated = await request(app).post(`/api/events/${first.body.data.id}/add-seats`).set('Authorization', `Bearer ${adminToken}`).send({ seats: 3 });
     expect(updated.body.data.seatsAvailable).toBe(8);
+  });
+
+  it('combines case-insensitive name and venue search with inclusive IST date and price boundaries', async () => {
+    const admin = await register('Admin', 'admin@example.com');
+    await prisma.user.update({ where: { id: admin.body.data.user.id }, data: { role: 'ADMIN' } });
+    const adminToken = await login('admin@example.com');
+    const target = await createEvent(adminToken, 5);
+    await request(app).post('/api/events').set('Authorization', `Bearer ${adminToken}`).send({
+      eventCode: 'OTHER002', name: 'Sounding Board', venue: 'Ranga Shankara', category: 'Theatre',
+      dateTime: inTwoDays, ticketPrice: 499, seatsAvailable: 10,
+    });
+    const date = new Date(inTwoDays).toISOString();
+    const found = await request(app).get(`/api/events/search?name=BENGALURU&venue=PALACE&category=Concert&startDate=${encodeURIComponent(date)}&endDate=${encodeURIComponent(date)}&minPrice=499&maxPrice=499`).set('Authorization', `Bearer ${adminToken}`);
+    expect(found.status).toBe(200);
+    expect(found.body.data.map((event: { id: string }) => event.id)).toEqual([target.body.data.id]);
+    expect((await request(app).get(`/api/events/search?startDate=${encodeURIComponent(date)}&endDate=${encodeURIComponent(date)}&minPrice=499.01&maxPrice=499`).set('Authorization', `Bearer ${adminToken}`)).status).toBe(400);
+    expect((await request(app).get(`/api/events/search?startDate=${encodeURIComponent(new Date(Date.now() + 3 * 86400000).toISOString())}&endDate=${encodeURIComponent(date)}`).set('Authorization', `Bearer ${adminToken}`)).status).toBe(400);
+  });
+
+  it('keeps sold-out upcoming events visible while excluding past events', async () => {
+    const admin = await register('Admin', 'admin@example.com');
+    await prisma.user.update({ where: { id: admin.body.data.user.id }, data: { role: 'ADMIN' } });
+    const adminToken = await login('admin@example.com');
+    const soldOut = await request(app).post('/api/events').set('Authorization', `Bearer ${adminToken}`).send({
+      eventCode: 'SOLDOUT1', name: 'Sold Out Show', venue: 'Main Hall', category: 'Concert',
+      dateTime: inTwoDays, ticketPrice: 250, seatsAvailable: 0,
+    });
+    const past = await request(app).post('/api/events').set('Authorization', `Bearer ${adminToken}`).send({
+      eventCode: 'PAST0001', name: 'Yesterday Show', venue: 'Main Hall', category: 'Concert',
+      dateTime: new Date(Date.now() - 86400000).toISOString(), ticketPrice: 250, seatsAvailable: 10,
+    });
+    const user = await register('Asha Rao', 'asha@example.com');
+    const token = user.body.data.token as string;
+    const listed = await request(app).get('/api/events').set('Authorization', `Bearer ${token}`);
+    expect(listed.body.data.map((event: { id: string }) => event.id)).toContain(soldOut.body.data.id);
+    expect(listed.body.data.map((event: { id: string }) => event.id)).not.toContain(past.body.data.id);
+    expect((await request(app).post(`/api/events/${soldOut.body.data.id}/book`).set('Authorization', `Bearer ${token}`).send({ tickets: 1 })).status).toBe(409);
   });
 
   it('rejects bookings after event start and protects event history from deletion', async () => {

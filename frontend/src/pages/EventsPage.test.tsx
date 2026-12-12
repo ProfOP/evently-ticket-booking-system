@@ -56,4 +56,50 @@ describe('EventsPage request states', () => {
     expect(screen.getByText('0 events to explore')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
+
+  it('converts calendar filters to the displayed IST day, independent of browser timezone', async () => {
+    vi.spyOn(eventApi, 'list').mockResolvedValue([sampleEvent]);
+    const search = vi.spyOn(eventApi, 'search').mockResolvedValue([]);
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText('From'), { target: { value: '2027-01-15' } });
+    fireEvent.change(screen.getByLabelText('To'), { target: { value: '2027-01-15' } });
+    fireEvent.click(screen.getByRole('button', { name: /find events/i }));
+
+    await screen.findByText('Nothing on this search (yet).');
+    const params = search.mock.calls[0]?.[0];
+    expect(params?.get('startDate')).toBe('2027-01-14T18:30:00.000Z');
+    expect(params?.get('endDate')).toBe('2027-01-15T18:29:59.999Z');
+  });
+
+  it('clears a no-results search and restores the unfiltered event list', async () => {
+    const list = vi.spyOn(eventApi, 'list').mockResolvedValue([sampleEvent]);
+    vi.spyOn(eventApi, 'search').mockResolvedValue([]);
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText('Search events'), { target: { value: 'nothing matches' } });
+    fireEvent.click(screen.getByRole('button', { name: /find events/i }));
+    expect(await screen.findByText('Nothing on this search (yet).')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+
+    expect(await screen.findByText('Sound in the Garden')).toBeInTheDocument();
+    expect(list).toHaveBeenCalledTimes(2);
+    expect(screen.getByLabelText('Search events')).toHaveValue('');
+  });
+
+  it('previews the selected quantity and confirms a real booking action', async () => {
+    localStorage.setItem('evently.token', 'test-token');
+    localStorage.setItem('evently.user', JSON.stringify({ id: 'user-1', name: 'Asha Rao', email: 'asha@example.test', role: 'USER' }));
+    vi.spyOn(eventApi, 'list').mockResolvedValueOnce([sampleEvent]).mockResolvedValueOnce([{ ...sampleEvent, seatsAvailable: 10 }]);
+    const book = vi.spyOn(eventApi, 'book').mockResolvedValue({ id: 'booking-1', totalPrice: 1000 });
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: /get tickets/i }));
+    fireEvent.change(screen.getByLabelText('How many of you?'), { target: { value: '2' } });
+    expect(screen.getByText('₹1,000.00')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /confirm booking/i }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('2 tickets booked');
+    expect(book).toHaveBeenCalledWith('event-1', 2);
+  });
 });

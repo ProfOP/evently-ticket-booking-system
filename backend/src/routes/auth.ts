@@ -9,7 +9,7 @@ import { AppError } from '../errors/app-error.js';
 import { asyncHandler } from '../utils/async-handler.js';
 
 export const authRouter = Router();
-const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: 'draft-8', legacyHeaders: false });
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: env.NODE_ENV === 'test' ? 1000 : 30, standardHeaders: 'draft-8', legacyHeaders: false });
 const registerSchema = z.object({
   name: z.string().trim().min(1).max(100),
   email: z.email().transform((value) => value.trim().toLowerCase()),

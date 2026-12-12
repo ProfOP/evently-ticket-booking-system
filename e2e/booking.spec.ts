@@ -35,8 +35,10 @@ test('a registered user discovers, books, and cancels tickets', async ({ page })
   const booking = page.locator('.booking-card').first();
   await expect(booking).toContainText('2 tickets');
   await expect(booking.locator('.status-badge')).toContainText('Confirmed');
-  page.once('dialog', (dialog) => dialog.accept());
   await booking.getByRole('button', { name: /cancel booking/i }).click();
+  const cancellation = page.getByRole('alertdialog');
+  await expect(cancellation).toBeVisible();
+  await cancellation.getByRole('button', { name: /cancel booking/i }).click();
   await expect(booking.locator('.status-badge')).toContainText('Cancelled');
   await expect(booking.getByRole('button', { name: /cancel booking/i })).toHaveCount(0);
 });
@@ -82,7 +84,9 @@ test('an administrator creates, edits, adds seats, and removes an event', async 
   await editDialog.getByRole('button', { name: /save event/i }).click();
   await expect(row).toContainText('₹400.00');
 
-  page.once('dialog', (dialog) => dialog.accept());
   await row.getByRole('button', { name: `Delete ${name}` }).click();
+  const confirmation = page.getByRole('alertdialog');
+  await expect(confirmation).toBeVisible();
+  await confirmation.getByRole('button', { name: /delete event/i }).click();
   await expect(row).toHaveCount(0);
 });

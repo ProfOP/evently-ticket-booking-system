@@ -18,6 +18,10 @@ const events = [
   { eventCode: 'EVT-SPORT-01', name: 'Bengaluru City Derby', venue: 'Sree Kanteerava Stadium', category: 'Sports', days: 45, price: 499, seatsAvailable: 1200, description: 'Bring your colours. Bring your voice. Be part of the roar.' },
   { eventCode: 'EVT-THEATRE-01', name: 'The Glass Garden', venue: 'Ranga Shankara, Bengaluru', category: 'Theatre', days: 17, price: 650, seatsAvailable: 180, description: 'A tender new play about the stories we inherit.' },
   { eventCode: 'EVT-FEST-01', name: 'Evening of Small Wonders', venue: 'Jayamahal Palace, Bengaluru', category: 'Festival', days: 61, price: 325, seatsAvailable: 560, description: 'Food, craft, local makers, and live music beneath the trees.' },
+  { eventCode: 'EVT-COMEDY-01', name: 'Bengaluru Laugh Lines', venue: 'Jagriti Theatre, Bengaluru', category: 'Comedy', days: 24, price: 399, seatsAvailable: 0, description: 'A sold-out night of sharp stories and big laughs.' },
+  { eventCode: 'EVT-MARKET-01', name: 'The Weekend Makers Market', venue: 'Church Street, Bengaluru', category: 'Other', days: 38, price: 150, seatsAvailable: 240, description: 'Meet independent makers, find something unexpected, and stay for the music.' },
+  { eventCode: 'EVT-COMEDY-02', name: 'Open Mic After Hours', venue: 'The Humming Tree, Bengaluru', category: 'Comedy', days: 52, price: 250, seatsAvailable: 75, description: 'New voices, short sets, and a room full of good energy.' },
+  { eventCode: 'EVT-EXPO-01', name: 'Indie Play Weekend', venue: 'Good Shepherd Auditorium, Bengaluru', category: 'Other', days: 75, price: 299, seatsAvailable: 410, description: 'Try small games from local creators and meet the people who made them.' },
 ].map(({ days, price, ...event }) => ({ ...event, dateTime: new Date(Date.now() + days * 24 * 60 * 60 * 1000), ticketPricePaise: Math.round(price * 100) }));
 
 for (const event of events) await prisma.event.upsert({ where: { eventCode: event.eventCode }, update: {}, create: event });
