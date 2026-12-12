@@ -10,6 +10,7 @@
     "build": "npm run build --workspace backend && npm run build --workspace frontend",
     "test": "npm run test --workspace backend && npm run test --workspace frontend",
     "test:coverage": "npm run test:coverage --workspace backend",
+    "test:e2e": "playwright test",
     "lint": "npm run lint --workspace backend && npm run lint --workspace frontend",
     "typecheck": "npm run typecheck --workspace backend && npm run typecheck --workspace frontend",
     "db:migrate": "npm --workspace backend run db:migrate",
@@ -17,6 +18,8 @@
   },
   "devDependencies": {
     "concurrently": "^9.2.1",
+    "@playwright/test": "^1.57.0",
+    "typescript-eslint": "^8.48.1",
     "typescript": "^5.9.3"
   }
 }

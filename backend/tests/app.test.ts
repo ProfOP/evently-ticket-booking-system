@@ -60,6 +60,43 @@ describe('Evently REST API', () => {
     expect(persisted.passwordHash).not.toBe('StrongPassword123!');
   });
 
+  it('normalizes duplicate registrations and returns a generic login failure', async () => {
+    expect((await register('Asha Rao', 'ASHA@example.com')).status).toBe(201);
+    expect((await register('Another Asha', 'asha@example.com')).status).toBe(409);
+    const failed = await request(app).post('/api/auth/login').send({ email: 'asha@example.com', password: 'not-the-password' });
+    expect(failed.status).toBe(401);
+    expect(failed.body.error.code).toBe('INVALID_CREDENTIALS');
+  });
+
+  it('uses independent event search filters and restricts inventory changes to admins', async () => {
+    const admin = await register('Admin', 'admin@example.com');
+    await prisma.user.update({ where: { id: admin.body.data.user.id }, data: { role: 'ADMIN' } });
+    const adminToken = await login('admin@example.com');
+    const first = await createEvent(adminToken, 5);
+    const second = await request(app).post('/api/events').set('Authorization', `Bearer ${adminToken}`).send({ eventCode: 'THEATRE002', name: 'Evening Play', venue: 'Ranga Shankara', category: 'Theatre', dateTime: inTwoDays, ticketPrice: 250, seatsAvailable: 12 });
+    expect((await request(app).get('/api/events/search?category=Concert').set('Authorization', `Bearer ${adminToken}`)).body.data.map((event: { id: string }) => event.id)).toEqual([first.body.data.id]);
+    expect((await request(app).get('/api/events/search?venue=Ranga').set('Authorization', `Bearer ${adminToken}`)).body.data.map((event: { id: string }) => event.id)).toEqual([second.body.data.id]);
+    expect((await request(app).get('/api/events/search?minPrice=300&maxPrice=700').set('Authorization', `Bearer ${adminToken}`)).body.data.map((event: { id: string }) => event.id)).toEqual([first.body.data.id]);
+    const user = await register('Asha Rao', 'asha@example.com');
+    expect((await request(app).post(`/api/events/${first.body.data.id}/add-seats`).set('Authorization', `Bearer ${user.body.data.token}`).send({ seats: 3 })).status).toBe(403);
+    const updated = await request(app).post(`/api/events/${first.body.data.id}/add-seats`).set('Authorization', `Bearer ${adminToken}`).send({ seats: 3 });
+    expect(updated.body.data.seatsAvailable).toBe(8);
+  });
+
+  it('rejects bookings after event start and protects event history from deletion', async () => {
+    const admin = await register('Admin', 'admin@example.com');
+    await prisma.user.update({ where: { id: admin.body.data.user.id }, data: { role: 'ADMIN' } });
+    const adminToken = await login('admin@example.com');
+    const event = await request(app).post('/api/events').set('Authorization', `Bearer ${adminToken}`).send({ eventCode: 'PAST001', name: 'Earlier Event', venue: 'Hall', category: 'Theatre', dateTime: new Date(Date.now() - 1000).toISOString(), ticketPrice: 200, seatsAvailable: 5 });
+    const user = await register('Asha Rao', 'asha@example.com');
+    expect((await request(app).post(`/api/events/${event.body.data.id}/book`).set('Authorization', `Bearer ${user.body.data.token}`).send({ tickets: 1 })).status).toBe(409);
+    const upcoming = await createEvent(adminToken, 5);
+    const booking = await request(app).post(`/api/events/${upcoming.body.data.id}/book`).set('Authorization', `Bearer ${user.body.data.token}`).send({ tickets: 1 });
+    expect((await request(app).delete(`/api/events/${upcoming.body.data.id}`).set('Authorization', `Bearer ${adminToken}`)).status).toBe(409);
+    expect((await request(app).get('/api/events/search?category=Concert').set('Authorization', `Bearer ${adminToken}`)).body.data.map((entry: { id: string }) => entry.id)).not.toContain(event.body.data.id);
+    expect(booking.status).toBe(201);
+  });
+
   it('rejects duplicate event codes at creation and update', async () => {
     const adminResponse = await register('Admin', 'admin@example.com');
     const adminId = adminResponse.body.data.user.id as string;
@@ -88,7 +125,8 @@ describe('Evently REST API', () => {
     expect(booking.status).toBe(201);
     expect(booking.body.data.totalPrice).toBe(998);
     expect(booking.body.data.event.seatsAvailable).toBe(3);
-    await request(app).put(`/api/events/${event.body.data.id}`).set('Authorization', `Bearer ${adminToken}`).send({ ticketPrice: 599 });
+    const repriced = await request(app).put(`/api/events/${event.body.data.id}`).set('Authorization', `Bearer ${adminToken}`).send({ ticketPrice: 599 });
+    expect(repriced.body.data.ticketPrice).toBe(599);
     const history = await request(app).get('/api/bookings/me').set('Authorization', `Bearer ${userToken}`);
     expect(history.body.data[0].totalPrice).toBe(998);
   });
@@ -98,10 +136,12 @@ describe('Evently REST API', () => {
     await prisma.user.update({ where: { id: admin.body.data.user.id }, data: { role: 'ADMIN' } });
     const event = await createEvent(await login('admin@example.com'), 3);
     const user = await register('Asha Rao', 'asha@example.com');
-    for (const tickets of [0, -1, 1.5, 4, 'two', null]) {
+    for (const tickets of [0, -1, 1.5, 'two', null]) {
       const result = await request(app).post(`/api/events/${event.body.data.id}/book`).set('Authorization', `Bearer ${user.body.data.token}`).send({ tickets });
       expect(result.status).toBe(400);
     }
+    const oversold = await request(app).post(`/api/events/${event.body.data.id}/book`).set('Authorization', `Bearer ${user.body.data.token}`).send({ tickets: 4 });
+    expect(oversold.status).toBe(409);
     expect((await prisma.event.findUniqueOrThrow({ where: { id: event.body.data.id } })).seatsAvailable).toBe(3);
     expect(await prisma.booking.count()).toBe(0);
   });
@@ -115,8 +155,11 @@ describe('Evently REST API', () => {
     const booking = await request(app).post(`/api/events/${event.body.data.id}/book`).set('Authorization', `Bearer ${owner.body.data.token}`).send({ tickets: 2 });
     const path = `/api/bookings/${booking.body.data.id}/cancel`;
     expect((await request(app).post(path).set('Authorization', `Bearer ${other.body.data.token}`)).status).toBe(403);
-    expect((await request(app).post(path).set('Authorization', `Bearer ${owner.body.data.token}`)).status).toBe(200);
-    expect((await request(app).post(path).set('Authorization', `Bearer ${owner.body.data.token}`)).status).toBe(409);
+    const simultaneous = await Promise.all([
+      request(app).post(path).set('Authorization', `Bearer ${owner.body.data.token}`),
+      request(app).post(path).set('Authorization', `Bearer ${owner.body.data.token}`),
+    ]);
+    expect(simultaneous.map((result) => result.status).sort()).toEqual([200, 409]);
     expect((await prisma.event.findUniqueOrThrow({ where: { id: event.body.data.id } })).seatsAvailable).toBe(5);
   });
 

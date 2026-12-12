@@ -5,6 +5,6 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/**/*.test.ts'],
     testTimeout: 15000,
-    coverage: { reporter: ['text', 'lcov'], include: ['src/**/*.ts'] },
+    coverage: { reporter: ['text', 'lcov', 'html'], reportsDirectory: '../test-reports/coverage', include: ['src/**/*.ts'] },
   },
 });

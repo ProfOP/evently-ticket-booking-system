@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: file:./dev.db
+      JWT_SECRET: ci-only-secret-with-more-than-32-characters
+      ADMIN_NAME: CI Organizer
+      ADMIN_EMAIL: organizer@example.test
+      ADMIN_PASSWORD: CI-only-password-never-used-in-production-123!
+      E2E_ADMIN_EMAIL: organizer@example.test
+      E2E_ADMIN_PASSWORD: CI-only-password-never-used-in-production-123!
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run db:migrate
+      - run: npm run db:seed
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test:e2e
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evently-qa-artifacts
+          path: |
+            test-reports/
+            screenshots/
+            playwright-report/
+            test-results/
