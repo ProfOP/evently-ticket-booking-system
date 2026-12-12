@@ -35,6 +35,6 @@ Source of truth: the four-page official assessment PDF at the repository root. A
 | README setup/API/test/screenshots/AI usage | `README.md` | Local setup executed; screenshots embedded; API table covers official endpoints | PASS (personal reflection still pending) |
 | Test report | `test-reports/TEST_REPORT.md` | Actual commands/results recorded after final run | PASS |
 | Final application screenshots | `screenshots/` | 45 generated named captures plus 3 initial captures; indexed and embedded | PASS |
-| Public repository or verified bundle | `Yash-Pandey.bundle` | `git bundle verify`; clean clone matched HEAD `8b18954`, migrated and seeded, passed tests/build and 3/3 Playwright journeys | PASS (technical package verified; regenerate after adding the missing ChatGPT history and personal reflection) |
+| Public repository or verified bundle | `Yash-Pandey.bundle` | `git bundle verify`; an isolated clone matches the final launcher/docs HEAD and includes the launchers, seed changes, tests, screenshots, and documentation with history preserved | PASS (technical package verified; provisional until the missing AI exports and personal reflection are added) |
 | Optional deployment | No deployment configured | Not authorized/attempted; no live URL claimed | NOT VERIFIED (optional) |
 | Google Form, personal profile fields, resume, final submission | External form | Not performed | MANUAL ACTION REQUIRED |
