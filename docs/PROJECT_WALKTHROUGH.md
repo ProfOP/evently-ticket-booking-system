@@ -6,6 +6,14 @@ This guide describes the implementation as it exists in Evently. Review the refe
 
 From the repository root, install npm dependencies, set `backend/.env`, run the Prisma migration and the seed, then start both apps with `npm run dev`. The frontend runs on port 5173 and the Express API on port 4000. Detailed setup is in the root README.
 
+`backend/scripts/prepare-db.mjs` creates the SQLite file at the path configured in `DATABASE_URL` before Prisma migrations. The root `concurrently` command starts both development processes and stops its sibling if one exits. It does not install dependencies, migrate, or seed automatically; those steps are explicit so startup never silently mutates application data.
+
+### Reported connectivity error
+
+At the start of the final pass, neither port 4000 nor 5173 had a listening process, the `/api/health` request could not reach an API, and the user reported Evently's network-error screen. The local SQLite file still contained five seeded records. This evidence points to the development services not running at the time; it did not establish an API-base-URL or CORS defect. A fresh `npm run dev` session logged the API on port 4000 and Vite on port 5173. An elevated loopback request returned `{"status":"ok"}`, the frontend route returned HTTP 200, and Playwright loaded the nine seeded events through the real API. The exact process state at the candidate's original report time was not preserved, so the cause is stated as the observed missing server process during reproduction, not as certainty about earlier conditions.
+
+The UI also had an independent defect: its initial empty array rendered “0 events to explore” at the same time as the network error. The `EventsPage` regression test reproduced that state; `requestEvents` now distinguishes connectivity failures from server errors, suppresses result counts until a successful response, and exposes Retry. The screenshot script aborts the real API request to verify the visible recovery action, then restores the route and confirms event cards return.
+
 ## Request flow
 
 1. `backend/src/app.ts` configures Helmet, CORS, JSON size limits, request logging, and routers.
@@ -33,6 +41,8 @@ Foreign keys restrict event deletion when booking history exists. The API expose
 
 `GET /api/events/search` builds a Prisma `where` object from validated optional filters. It always excludes events whose start instant is at or before the current time, sorts chronologically, and leaves sold-out upcoming events visible. String queries use Prisma's parameterized `contains`; no raw SQL is assembled from user input.
 
+The dashboard's event-name field is intentionally labeled “Search event names”; venue has its own filter. Date inputs are interpreted as IST calendar dates, regardless of the browser timezone, and converted to UTC instants. `frontend/src/utils/date.ts` keeps organizer form input consistent with the same IST display.
+
 ## Booking transaction
 
 Read `backend/src/routes/bookings.ts`, especially the `POST /events/:id/book` handler. It opens a transaction, validates the event state and inventory, then uses a conditional `updateMany` that decrements seats only while the event is upcoming and has enough seats at the observed ticket price. It creates the booking with captured prices in the same transaction. If either step fails, the transaction rolls back. A bounded retry handles transient SQLite lock errors. This is the most important implementation to understand deeply before the interview.
@@ -45,9 +55,9 @@ Cancellation uses a transaction too. It checks the booking owner, confirmed stat
 
 ## Tests and TDD examples
 
-Backend API tests are in `backend/tests/app.test.ts`; they run against `backend/prisma/test.db`, separate from the application database. Frontend API tests are in `frontend/src/services/api.test.ts`.
+Backend API tests are in `backend/tests/app.test.ts`; they run against `backend/prisma/test.db`, separate from the application database. The test script applies the real migration to that isolated file database. Frontend service tests are in `frontend/src/services/api.test.ts`; page and dialog component tests are alongside `EventsPage.tsx`, `AdminPage.tsx`, and `ConfirmDialog.tsx`. `e2e/booking.spec.ts` covers user and organizer workflows; `e2e/screenshots.spec.ts` captures the app's page and interaction states.
 
-The commit sequence records a failing API-test commit followed by feature implementation and test refinements. The first test commit was genuinely run while the app module was absent and failed at module loading; after implementation the integration suite passed. This documents an initial red test checkpoint, but the red failure was a missing-module failure rather than seven behavioral assertions individually failing. Do not exaggerate the granularity of that TDD history.
+The initial implementation history includes an API test checkpoint that failed at module loading because the app module did not yet exist; it was not seven behavioral assertions failing independently. The final pass adds two independently recorded Red→Green cycles. `d11410d` adds request-state UI tests that failed because the dashboard displayed zero results after an API error; `c5ad56f` adds the error/empty separation and retry. `50e219a` adds an organizer time-zone test that failed because an event at 18:30Z was shown as 18:30 local input instead of midnight IST; `e63d5b3` formats and submits the wall time deterministically in IST. Other tests added after existing passing behavior are additional coverage, not claimed as Red stages.
 
 ## Engineering tradeoffs
 
@@ -67,3 +77,29 @@ The commit sequence records a failing API-test commit followed by feature implem
 **Question 3: an unfamiliar framework, due in three days.** On day one, clarify acceptance criteria and deliverables, identify risky unknowns, read the official quick-start and relevant API documentation, timebox a small end-to-end proof of concept, test one critical integration, write down assumptions and open questions, request early feedback, then split the remaining work into a sequenced plan with a buffer for validation.
 
 The candidate must personalize these discussion points and complete their own AI-use reflection. This document is a preparation aid, not a claim of independent authorship.
+
+## Five files to study
+
+1. `backend/src/routes/bookings.ts` — the booking/cancellation transaction boundary and returned DTOs.
+2. `backend/src/routes/events.ts` — validation, search filters, event lifecycle, and uniqueness errors.
+3. `backend/src/middleware/authenticate.ts` — bearer-token validation and admin authorization.
+4. `frontend/src/pages/EventsPage.tsx` — request/loading/error/empty state, filtering, and booking interaction.
+5. `backend/prisma/schema.prisma` — persistent data model, uniqueness, indexes, and relation policy.
+
+## Five important code paths
+
+- `authenticate` and `requireAdmin` in `backend/src/middleware/authenticate.ts` verify token claims and enforce the organizer boundary.
+- `eventRouter.get('/search')` in `backend/src/routes/events.ts` validates and combines all search filters.
+- `bookingRouter.post('/events/:id/book')` in `backend/src/routes/bookings.ts` checks inventory, conditionally decrements seats, and records prices atomically.
+- `bookingRouter.post('/bookings/:id/cancel')` changes booking status once and restores the exact inventory inside a transaction.
+- `requestEvents` in `frontend/src/pages/EventsPage.tsx` preserves loading, error, retry, successful-empty, and successful-results states.
+
+## Questions to prepare for
+
+- Why does the booking transaction compare the observed price and seat count during its conditional update? Explain stale-state handling and retry behavior.
+- Why store both `unitPricePaise` and `totalPricePaise` on a booking? Explain historical pricing and exact integer arithmetic.
+- Why are cancelled bookings retained and events with booking records protected from deletion? Explain audit/history integrity.
+- How does the app distinguish a network outage from a successful empty list? Explain the request-state regression and retry test.
+- What changes before production? Discuss shared database deployment, session cookie security, idempotency, observability, and broader accessibility/device testing.
+
+Codex generated substantial portions of the project. The candidate should describe what they personally reviewed or changed, and should only claim authorship that accurately reflects their contribution.

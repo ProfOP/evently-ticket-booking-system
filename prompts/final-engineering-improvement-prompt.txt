@@ -1,0 +1,2516 @@
+# EVENTLY — FINAL ENGINEERING, DEBUGGING, QUALITY ASSURANCE AND SUBMISSION READINESS
+
+## 1. ROLE AND OBJECTIVE
+
+Act as a senior full-stack software engineer, software craftsperson, QA engineer, security engineer, UI/UX designer, and technical documentation specialist.
+
+You previously implemented the Evently Event Ticket Booking System for the Incubyte Software Craftsperson Apprenticeship assessment.
+
+The existing project is located at:
+
+D:\Incubyte
+
+The latest previously reported commit is:
+
+6044afc
+
+The existing repository contains a functional implementation, Git history, automated tests, screenshots, documentation, AI conversation history, and a verified Git bundle.
+
+However, the project requires a comprehensive final engineering pass before submission.
+
+Your objective is to:
+
+- Resolve all existing application bugs.
+- Fix the frontend-to-backend connectivity problem.
+- Verify every official assessment requirement.
+- Identify and resolve overlooked functional defects.
+- Improve the quality and completeness of automated tests.
+- Demonstrate additional genuine Test-Driven Development cycles.
+- Improve frontend usability, responsiveness, and visual consistency.
+- Capture comprehensive screenshots of every implemented page and major interaction.
+- Complete the documentation.
+- Ensure AI usage transparency.
+- Verify Git commit attribution.
+- Regenerate the final Git bundle.
+- Prepare a genuinely submission-ready application.
+
+The submission deadline is 13 December 2026, 10:00 PM IST.
+
+Do not merely provide recommendations or a plan. Execute the work using the available terminal, filesystem, browser, and development tools.
+
+---
+
+# 2. PRESERVE THE EXISTING PROJECT
+
+This is an improvement and finalization task, not a new project.
+
+You must:
+
+- Continue working within the existing repository.
+- Preserve the existing Git history.
+- Preserve the current working application.
+- Preserve existing tests.
+- Preserve existing documentation and AI conversation exports.
+- Preserve existing database data unless a reset is necessary and explicitly justified.
+- Maintain compatibility with the existing architecture wherever practical.
+
+Do not:
+
+- Rebuild the application from scratch.
+- Initialize another Git repository.
+- Rewrite previous commits.
+- Backdate commits.
+- Squash existing development history.
+- Delete legitimate failing tests.
+- Replace real functionality with mock data.
+- Introduce unnecessary frameworks.
+- Make major dependency upgrades without evaluating compatibility.
+- Delete user files or unrelated workspace contents.
+
+Before modifying anything, inspect:
+
+- Current Git status.
+- Current branch.
+- Recent commit history.
+- Project structure.
+- Environment configuration.
+- Backend source code.
+- Frontend source code.
+- Database schema and migrations.
+- Automated tests.
+- README.
+- Test reports.
+- Requirement traceability.
+- Screenshots.
+- AI conversation history.
+- Existing Git bundle.
+
+Read the original official Incubyte assessment PDF again.
+
+Treat the official PDF as the source of truth.
+
+---
+
+# 3. CRITICAL BUG: FRONTEND CANNOT REACH EVENTLY
+
+The candidate opened the application at:
+
+http://localhost:5173/events
+
+The frontend displays the following error:
+
+"We could not reach Evently. Check your connection and try again."
+
+The page also displays:
+
+"0 events to explore"
+
+And an empty-state message.
+
+This is the first issue you must investigate and resolve.
+
+Do not assume the root cause without evidence.
+
+## 3.1 Backend availability
+
+Verify whether the Express backend is running on port 4000.
+
+Test:
+
+GET http://localhost:4000/api/health
+
+Inspect:
+
+- Backend startup logs.
+- Frontend startup logs.
+- Active processes.
+- Listening ports.
+- Server initialization errors.
+- Environment variable validation.
+- Prisma initialization.
+- Database connection errors.
+- Port conflicts.
+- Unexpected process termination.
+
+Determine whether the backend is:
+
+- Not started.
+- Crashing during startup.
+- Listening on the wrong port.
+- Inaccessible due to configuration.
+- Running correctly but rejecting frontend requests.
+
+## 3.2 Environment configuration
+
+Inspect the actual local environment configuration without exposing secrets.
+
+Verify:
+
+- Backend .env file.
+- DATABASE_URL.
+- JWT_SECRET.
+- PORT.
+- CORS configuration.
+- Frontend API URL configuration.
+- VITE_API_URL, if applicable.
+- Administrator seed configuration.
+- Expected database file location.
+
+Ensure example environment files accurately describe the configuration required.
+
+Do not print, commit, or expose actual secret values.
+
+## 3.3 Frontend-to-backend communication
+
+Inspect the frontend API service and browser network requests.
+
+Investigate:
+
+- Incorrect API base URLs.
+- Missing /api prefixes.
+- Incorrect environment variable loading.
+- CORS failures.
+- Authentication header problems.
+- Expired JWT handling.
+- Network request failures.
+- Incorrect response parsing.
+- Backend error handling.
+- HTTP status code handling.
+
+Use actual browser developer tooling or Playwright network inspection.
+
+Do not simply suppress the error message.
+
+Fix the underlying cause.
+
+## 3.4 Database initialization
+
+Verify:
+
+- Prisma client generation.
+- Database migration status.
+- SQLite file availability.
+- Database schema correctness.
+- Existing event records.
+- Administrator account configuration.
+- Seed script behavior.
+- Future event dates.
+
+Ensure the seed process creates valid upcoming events.
+
+Do not reset or delete existing development data unnecessarily.
+
+## 3.5 Reliable application startup
+
+Verify that the root command:
+
+npm run dev
+
+reliably starts both the backend and frontend.
+
+Ensure the following application URLs work:
+
+Frontend:
+http://localhost:5173
+
+Backend:
+http://localhost:4000
+
+Health endpoint:
+http://localhost:4000/api/health
+
+Improve the development startup experience if necessary.
+
+Consider:
+
+- Clear startup logs.
+- Proper process coordination.
+- Meaningful errors for missing configuration.
+- Clear instructions for initializing the database.
+- Handling backend startup delays.
+- Graceful shutdown.
+- Avoiding unnecessary port conflicts.
+
+Do not hardcode secrets or bypass configuration validation.
+
+Verify the startup process from a fresh terminal session.
+
+## 3.6 Regression prevention
+
+Where a code defect is identified, first create a failing regression test where practical.
+
+Then:
+
+1. Run the failing test.
+2. Commit the RED stage.
+3. Implement the fix.
+4. Run the passing test.
+5. Commit the GREEN stage.
+6. Refactor if meaningful.
+7. Verify the application in a real browser.
+
+Document the actual root cause and the implemented solution.
+
+The connectivity issue is considered resolved only when real events appear successfully in the running frontend.
+
+---
+
+# 4. IMPROVE FRONTEND ERROR HANDLING
+
+The current frontend appears to show a network error and an empty event state simultaneously.
+
+This is misleading.
+
+Distinguish between:
+
+## Loading state
+
+The application is retrieving event data.
+
+Display an appropriate loading indicator or skeleton.
+
+## Successful data state
+
+The backend responds successfully and events are displayed.
+
+## Genuine empty state
+
+The backend responds successfully, but there are no upcoming events.
+
+## No search results
+
+The backend responds successfully, but no events match the applied filters.
+
+Provide a clear filters action.
+
+## Network failure
+
+The frontend cannot communicate with the backend.
+
+Display:
+
+- A clear connectivity error.
+- A functional Retry button.
+- Appropriate guidance.
+
+Do not display a misleading "0 events" result as though the API returned an empty list.
+
+## Server failure
+
+The backend responds with an internal server error.
+
+Display a friendly error message and retry option.
+
+## Unauthorized session
+
+The token is invalid or expired.
+
+Handle the session appropriately and redirect to login when required.
+
+Ensure error states are:
+
+- Accessible.
+- Responsive.
+- Visually consistent.
+- Easy to understand.
+- Recoverable.
+
+Add meaningful frontend regression tests for these states.
+
+---
+
+# 5. COMPLETE SOURCE-CODE AUDIT
+
+Perform a detailed review of the existing source code.
+
+Inspect:
+
+- Backend routes.
+- Authentication middleware.
+- Authorization middleware.
+- Input validators.
+- Booking logic.
+- Cancellation logic.
+- Transaction management.
+- Prisma schema.
+- Database migrations.
+- Seed scripts.
+- API response formatting.
+- Error handling.
+- Frontend API client.
+- Authentication state.
+- Route protection.
+- React components.
+- Event dashboard.
+- Search filters.
+- Booking dialogs.
+- Booking history.
+- Administrator pages.
+- Forms.
+- Responsive styles.
+
+Look for:
+
+- Logical errors.
+- Missing validation.
+- Incorrect authorization.
+- Race conditions.
+- Inconsistent state updates.
+- Incorrect date handling.
+- Incorrect price calculations.
+- Unhandled exceptions.
+- Duplicate code.
+- Dead code.
+- Unused dependencies.
+- Unnecessary complexity.
+- Unclear names.
+- Security vulnerabilities.
+- Accessibility issues.
+- Incorrect or misleading UI behavior.
+
+Prioritize genuine defects over cosmetic restructuring.
+
+Do not refactor functional code merely to increase the number of commits.
+
+---
+
+# 6. VERIFY ALL OFFICIAL API ENDPOINTS
+
+The official assessment specifies eleven required endpoints.
+
+Verify each independently.
+
+## Authentication
+
+POST /api/auth/register
+
+POST /api/auth/login
+
+## Events
+
+POST /api/events
+
+GET /api/events
+
+GET /api/events/search
+
+PUT /api/events/:id
+
+DELETE /api/events/:id
+
+## Bookings
+
+POST /api/events/:id/book
+
+POST /api/events/:id/add-seats
+
+GET /api/bookings/me
+
+POST /api/bookings/:id/cancel
+
+For every endpoint, verify:
+
+- Correct HTTP method.
+- Correct route.
+- Appropriate authentication.
+- Appropriate authorization.
+- Valid request handling.
+- Invalid request handling.
+- Missing resource handling.
+- Correct database changes.
+- Correct response formatting.
+- Meaningful error messages.
+- Appropriate HTTP status codes.
+
+Additional endpoints such as /api/health and /api/events/manage may remain if useful.
+
+Do not remove or rename official required endpoints.
+
+---
+
+# 7. AUTHENTICATION AND AUTHORIZATION AUDIT
+
+Verify the complete registration and login experience.
+
+Test:
+
+- Successful registration.
+- Duplicate registration.
+- Invalid email addresses.
+- Missing required fields.
+- Invalid passwords.
+- Correct password hashing.
+- Successful login.
+- Incorrect password rejection.
+- Unknown account rejection.
+- Invalid JWT rejection.
+- Expired JWT rejection.
+- Missing JWT rejection.
+- Logout functionality.
+- Protected frontend routes.
+- Protected backend routes.
+
+Verify that public registration cannot create an administrator.
+
+Test attempted privilege escalation through:
+
+- Request body role fields.
+- Modified browser storage.
+- Direct backend requests.
+- Unauthorized admin routes.
+
+Ensure the backend is the authoritative security boundary.
+
+Regular users must not be able to:
+
+- Create events.
+- Update events.
+- Delete events.
+- Add seats.
+- Access another user's bookings.
+- Cancel another user's bookings.
+
+Verify that password hashes, JWT secrets, and other sensitive information are never returned by the API.
+
+---
+
+# 8. EVENT MANAGEMENT AUDIT
+
+Verify that every event contains:
+
+- Unique ID.
+- Unique event code.
+- Name.
+- Venue.
+- Category.
+- Date and time.
+- Ticket price.
+- Available seats.
+
+Test:
+
+- Administrator event creation.
+- Duplicate event code rejection.
+- Duplicate event code rejection during updates.
+- Keeping an event's existing event code.
+- Updating event details.
+- Updating event price.
+- Updating event date and time.
+- Invalid dates.
+- Invalid prices.
+- Negative prices.
+- Invalid seat counts.
+- Empty required fields.
+- Nonexistent event IDs.
+- Administrator event deletion.
+- Unauthorized event deletion.
+- Deletion policy for events with existing bookings.
+
+The existing application reportedly rejects deletion of events with booking history.
+
+Preserve that policy if it is implemented correctly and documented as a deliberate design decision.
+
+Verify that past events are excluded from regular upcoming event discovery.
+
+Verify that sold-out upcoming events remain visible but cannot be booked.
+
+---
+
+# 9. SEARCH AND FILTERING AUDIT
+
+The official assessment requires searching by:
+
+- Event name.
+- Venue.
+- Category.
+- Date range.
+- Price range.
+
+Verify every filter individually.
+
+Verify multiple filters working together.
+
+Test:
+
+- Case-insensitive name searches.
+- Case-insensitive venue searches.
+- Category selection.
+- Minimum price.
+- Maximum price.
+- Inclusive price boundaries.
+- Date range boundaries.
+- Combined category and price filters.
+- Combined venue and date filters.
+- Empty search results.
+- Invalid price ranges.
+- Invalid date ranges.
+- Clearing filters.
+- Search behavior after returning from another page.
+
+Ensure the frontend's displayed behavior matches the backend search semantics.
+
+If the search input advertises searching by artists or other fields, either support that functionality or revise the placeholder so that it accurately describes the implemented search behavior.
+
+Review timezone handling carefully.
+
+The application displays dates in IST.
+
+Ensure calendar date filters are interpreted consistently with that display timezone, including when the browser operates in another timezone.
+
+Add regression tests if a discrepancy exists.
+
+---
+
+# 10. BOOKING SYSTEM AUDIT
+
+Verify successful bookings using the real API and database.
+
+For every successful booking:
+
+- Validate the authenticated user.
+- Validate the event.
+- Validate ticket quantity.
+- Validate event start time.
+- Validate available seats.
+- Calculate the correct total price.
+- Create the booking record.
+- Decrement seats.
+- Return a successful response.
+
+Test quantities including:
+
+- 1 ticket.
+- Multiple tickets.
+- Exactly all remaining seats.
+- Zero.
+- Negative numbers.
+- Decimal numbers.
+- Numeric strings.
+- Missing values.
+- Null.
+- Extremely large values.
+- More tickets than available.
+
+Invalid requests must:
+
+- Return a clear error.
+- Not create a booking.
+- Not modify inventory.
+
+Verify that:
+
+- A sold-out event cannot be booked.
+- An event that has already started cannot be booked.
+- An event at the exact start-time boundary cannot be booked.
+- A nonexistent event cannot be booked.
+
+Verify all booking records contain:
+
+- User.
+- Event.
+- Ticket count.
+- Historical ticket price or sufficient stored price information.
+- Total price.
+- Booking date and time.
+- CONFIRMED or CANCELLED status.
+
+Ensure prices are calculated by the backend, not trusted from frontend requests.
+
+---
+
+# 11. TRANSACTION AND CONCURRENCY AUDIT
+
+Review the existing transactional booking implementation.
+
+The system must prevent overselling.
+
+Example:
+
+Available seats: 5
+
+User A requests: 4 tickets.
+
+User B requests: 4 tickets.
+
+Only one request should succeed.
+
+The final available seats must equal 1.
+
+Verify this behavior against the actual database.
+
+Also test:
+
+- Multiple simultaneous booking requests.
+- Booking exactly the remaining inventory.
+- Concurrent booking and seat addition.
+- Concurrent cancellation requests.
+- Transaction failures where practical.
+- Booking against an event being updated.
+- Booking against an event being deleted.
+
+Ensure:
+
+- Inventory never becomes negative.
+- Successful booking records match inventory changes.
+- Booking creation and inventory decrement are atomic.
+- Cancellation and inventory restoration are atomic.
+- The same booking cannot restore seats twice.
+- Transient database errors are handled safely.
+- Retry logic is bounded.
+
+Do not introduce artificial delays merely to make concurrency tests pass.
+
+Tests should establish observable business invariants.
+
+---
+
+# 12. CANCELLATION AND BOOKING HISTORY AUDIT
+
+Verify:
+
+- Users can retrieve their own bookings.
+- Users cannot retrieve another user's bookings.
+- Confirmed bookings are displayed.
+- Cancelled bookings remain visible.
+- Booking totals remain historically accurate.
+- Booking timestamps are correct.
+
+Test cancellation scenarios:
+
+- Successful cancellation.
+- Cancellation by the owner.
+- Cancellation by another user.
+- Cancellation without authentication.
+- Cancellation before event start.
+- Cancellation at event start.
+- Cancellation after event start.
+- Cancellation of a nonexistent booking.
+- Cancellation of an already cancelled booking.
+- Multiple simultaneous cancellation requests.
+
+On successful cancellation:
+
+- Booking status becomes CANCELLED.
+- The exact number of booked tickets is restored.
+- The booking record remains in history.
+
+Failed cancellation must not change inventory.
+
+Ensure frontend cancellation controls reflect backend eligibility correctly.
+
+---
+
+# 13. ADMINISTRATOR EXPERIENCE AUDIT
+
+Verify all administrator functionality through the actual UI.
+
+Test:
+
+- Administrator login.
+- Administrator dashboard.
+- Event list.
+- Creating an event.
+- Editing an event.
+- Adding seats.
+- Deleting an eligible event.
+- Attempting to delete a protected event.
+- Duplicate event code errors.
+- Validation errors.
+- Confirmation dialogs.
+- Success notifications.
+- Error notifications.
+- Navigation.
+- Logout.
+
+Ensure administrator statistics, if present, are based on real data and accurately labeled.
+
+Check whether administrator pages work properly with:
+
+- No events.
+- Multiple events.
+- Sold-out events.
+- Past events.
+- Long event names.
+- Long venue names.
+- Different categories.
+- Mobile screens.
+
+No visible button should be decorative or non-functional.
+
+---
+
+# 14. GENUINE ADDITIONAL TDD CYCLES
+
+The previous repository history reportedly contains:
+
+- An initial repository commit.
+- One main RED test commit.
+- One large implementation commit.
+- Documentation and handover commits.
+
+This demonstrates some tests-first development but limited incremental Red-Green-Refactor granularity.
+
+Improve the existing development evidence through genuine additional engineering work.
+
+IMPORTANT:
+
+Do not rewrite, alter, backdate, or artificially reconstruct the previous Git history.
+
+Do not create fake RED commits for functionality that already passes.
+
+Instead:
+
+1. Identify a genuine uncovered defect or missing behavior.
+2. Write a failing test for the expected behavior.
+3. Execute it.
+4. Confirm the failure is meaningful.
+5. Commit the failing test.
+6. Implement the minimum correct fix.
+7. Execute the test again.
+8. Commit the passing implementation.
+9. Refactor where useful.
+10. Verify the full test suite.
+
+Potential genuine improvement areas include:
+
+- Network error versus empty-state handling.
+- Retry functionality.
+- Date range timezone consistency.
+- Invalid authentication handling.
+- Input validation edge cases.
+- Accessibility defects.
+- Search filter boundary conditions.
+- Booking and cancellation edge cases.
+- Admin form validation.
+- Concurrent transaction behavior.
+
+Only select issues that actually exist.
+
+If a proposed test passes immediately, it is valid regression coverage but not a RED stage. Do not misrepresent it.
+
+Record genuine test-first improvements in Git.
+
+Every AI-assisted commit must contain the required AI co-author trailer.
+
+---
+
+# 15. IMPROVE AUTOMATED TEST COVERAGE
+
+The previous reported results were:
+
+Backend: 10 tests passed.
+
+Frontend: 3 tests passed.
+
+Playwright: 2 browser journeys passed.
+
+Backend coverage:
+
+Statements: 79.75%.
+
+Branches: 62.12%.
+
+Functions: 78.84%.
+
+Lines: 85.42%.
+
+Improve the depth and quality of testing.
+
+Prioritize business-critical behavior and previously uncovered branches.
+
+Do not optimize exclusively for numerical coverage.
+
+## Suggested coverage targets
+
+Where practical:
+
+- Backend line coverage: 90% or higher.
+- Backend statement coverage: 85% or higher.
+- Backend branch coverage: 80% or higher.
+- Backend function coverage: 85% or higher.
+
+These are internal improvement targets, not mandatory numerical requirements from Incubyte.
+
+Do not introduce meaningless tests to meet these percentages.
+
+If coverage targets are not reached, report the actual results honestly.
+
+## Backend testing
+
+Review existing tests to identify uncovered behavior.
+
+Add meaningful tests for:
+
+- Authentication failures.
+- Authorization boundaries.
+- Duplicate event updates.
+- Name search.
+- Date search.
+- Combined filters.
+- Price boundaries.
+- Invalid booking inputs.
+- Past event booking.
+- Start-time boundaries.
+- Booking persistence.
+- Historical pricing.
+- Cancellation ownership.
+- Repeated cancellation.
+- Concurrent booking.
+- Concurrent cancellation.
+- Admin add-seats validation.
+- Protected event deletion.
+
+Avoid redundant tests that provide no additional confidence.
+
+## Frontend testing
+
+Expand beyond utility and API service tests.
+
+Add meaningful component and interaction tests for:
+
+- Registration.
+- Login.
+- Event dashboard.
+- Loading states.
+- Connectivity errors.
+- Retry actions.
+- Genuine empty states.
+- Search filters.
+- Booking dialog.
+- Ticket quantity selection.
+- Total price preview.
+- Sold-out button behavior.
+- Booking success and failure.
+- Booking history.
+- Cancellation controls.
+- Administrator forms.
+- Unauthorized route handling.
+
+Use React Testing Library or the existing test infrastructure.
+
+Do not replace backend integration testing with frontend mocks.
+
+---
+
+# 16. EXPAND END-TO-END TESTING
+
+Run the actual application against a real persistent database.
+
+Use Playwright or the existing browser automation tooling.
+
+Expand the current browser journeys where meaningful.
+
+## Journey 1: Registration and login
+
+- Open registration.
+- Create an account.
+- Validate successful authentication.
+- Logout.
+- Log in again.
+- Verify protected navigation.
+
+## Journey 2: Event discovery
+
+- Open event dashboard.
+- Verify upcoming events are displayed.
+- Search by name.
+- Search by venue.
+- Filter by category.
+- Apply date and price filters.
+- Clear filters.
+- Verify no-results behavior.
+
+## Journey 3: Booking
+
+- Select an event.
+- Open booking dialog.
+- Choose multiple tickets.
+- Verify total price preview.
+- Confirm booking.
+- Verify success feedback.
+- Verify seat decrement.
+- Open My Bookings.
+- Verify booking details.
+
+## Journey 4: Cancellation
+
+- Locate a confirmed booking.
+- Open cancellation confirmation.
+- Confirm cancellation.
+- Verify cancelled status.
+- Verify restored availability.
+- Verify the booking cannot be cancelled again.
+
+## Journey 5: Administrator
+
+- Log in as administrator.
+- Open administrator dashboard.
+- Create an event.
+- Verify it appears.
+- Edit its details.
+- Add seats.
+- Delete an eligible event.
+
+## Journey 6: Unauthorized access
+
+- Log in as a regular user.
+- Attempt to access an administrator route.
+- Verify access is denied.
+- Verify direct unauthorized API requests fail.
+
+## Journey 7: Mobile user experience
+
+Run a real browser journey at a mobile viewport.
+
+Verify:
+
+- Login.
+- Navigation.
+- Event discovery.
+- Search.
+- Filters.
+- Booking dialog.
+- Ticket booking.
+- My Bookings.
+- Cancellation.
+
+## Journey 8: Error recovery
+
+Where practical, simulate a failed API request.
+
+Verify:
+
+- Connectivity errors are displayed correctly.
+- Empty-state messaging is not misleading.
+- Retry works after connectivity returns.
+
+Use isolated test accounts and data.
+
+Avoid arbitrary sleeps and flaky assertions.
+
+Clean up temporary test records safely without deleting unrelated development data.
+
+---
+
+# 17. COMPREHENSIVE UI/UX REVIEW
+
+Review every screen in a real browser.
+
+The application should feel like a polished event-discovery product rather than an unfinished CRUD demonstration.
+
+Preserve the existing Evently visual identity unless there is a compelling usability reason to improve it.
+
+Review:
+
+- Typography.
+- Text readability.
+- Color contrast.
+- Spacing.
+- Alignment.
+- Navigation.
+- Buttons.
+- Cards.
+- Form controls.
+- Dialogs.
+- Status indicators.
+- Error messages.
+- Loading states.
+- Empty states.
+- Responsive behavior.
+- Consistent visual hierarchy.
+
+Pay attention to the existing dark interface.
+
+Ensure text, buttons, borders, and form controls have adequate contrast against their backgrounds.
+
+Improve any areas where the interface appears excessively dim or difficult to read.
+
+Do not redesign the entire application unnecessarily.
+
+## Responsive testing
+
+Test at representative viewport sizes:
+
+- 1920 × 1080 desktop.
+- 1440 × 900 laptop.
+- 1024 × 768 tablet or smaller laptop.
+- 768 × 1024 tablet.
+- 390 × 844 mobile.
+- 360 × 800 small mobile.
+
+Verify:
+
+- No horizontal overflow.
+- No clipped text.
+- No overlapping components.
+- No inaccessible controls.
+- No broken navigation.
+- No unusable dialogs.
+- No excessively small touch targets.
+
+Administrator pages should also remain usable on smaller screens.
+
+## Accessibility
+
+Review:
+
+- Semantic HTML.
+- Associated labels.
+- Keyboard navigation.
+- Visible focus states.
+- Accessible button names.
+- Dialog focus management.
+- Escape-key behavior where appropriate.
+- Appropriate contrast.
+- Screen-reader-friendly status messages.
+- Disabled control semantics.
+
+Fix meaningful accessibility issues.
+
+Avoid adding accessibility claims that have not been verified.
+
+---
+
+# 18. SEED DATA AND DEMONSTRATION EXPERIENCE
+
+Ensure a newly initialized application has enough realistic event data to demonstrate every important feature.
+
+Provide approximately 8–12 well-designed sample events if practical.
+
+Include categories such as:
+
+- Concert.
+- Conference.
+- Sports.
+- Theatre.
+- Festival.
+- Technology.
+- Comedy.
+- Other supported categories.
+
+Use realistic event names and venues.
+
+Provide a range of:
+
+- Dates.
+- Ticket prices.
+- Available seats.
+- Categories.
+- Venues.
+
+Include at least one sold-out upcoming event to demonstrate disabled booking behavior.
+
+Ensure future dates are generated relative to the seed execution date.
+
+Do not accidentally create expired demo events.
+
+Use original or appropriately licensed visual assets.
+
+Keep the existing local CSS-generated event artwork if it is effective, and improve its consistency where necessary.
+
+Do not depend on unreliable external image URLs.
+
+Keep the seed process repeatable.
+
+Do not overwrite existing bookings or reset event inventory on every application startup.
+
+Use separate controlled fixtures for tests and screenshots when necessary.
+
+---
+
+# 19. SCREENSHOTS OF EVERY PAGE — MANDATORY FOR THIS FINAL PASS
+
+The previous screenshot set contains only:
+
+- events-desktop.png
+- events-mobile.png
+- organizer-desktop.png
+
+This is insufficient for a comprehensive project presentation.
+
+Capture substantially more screenshots of the actual running application.
+
+First enumerate all implemented routes, pages, important dialogs, and UI states.
+
+Capture every existing page.
+
+Do not skip pages simply because they are less visually impressive.
+
+All screenshots must come from the real working application using a browser or Playwright.
+
+Do not generate fake application screenshots.
+
+Do not use design mockups as evidence.
+
+Do not capture failed or uninitialized application states as the main product screenshots.
+
+## 19.1 Desktop screenshots
+
+Capture at approximately 1440 × 900 or 1920 × 1080.
+
+Use a consistent browser viewport and sensible screenshot naming.
+
+Required screenshot coverage:
+
+### Authentication
+
+01-login-desktop.png
+
+02-registration-desktop.png
+
+### Event discovery
+
+03-event-dashboard-desktop.png
+
+04-event-dashboard-full-page.png
+
+05-event-search-results-desktop.png
+
+06-event-filters-expanded-desktop.png
+
+07-event-filtered-results-desktop.png
+
+08-no-search-results-desktop.png
+
+09-sold-out-event-desktop.png
+
+### Booking workflow
+
+10-booking-dialog-desktop.png
+
+11-booking-multiple-tickets-desktop.png
+
+12-booking-success-desktop.png
+
+### Booking history
+
+13-my-bookings-desktop.png
+
+14-confirmed-booking-desktop.png
+
+15-cancellation-confirmation-desktop.png
+
+16-cancelled-booking-desktop.png
+
+17-empty-booking-history-desktop.png
+
+### Administrator workflow
+
+18-admin-dashboard-desktop.png
+
+19-admin-event-list-desktop.png
+
+20-admin-create-event-desktop.png
+
+21-admin-edit-event-desktop.png
+
+22-admin-add-seats-desktop.png
+
+23-admin-delete-confirmation-desktop.png
+
+24-admin-event-created-desktop.png
+
+25-admin-event-management-desktop.png
+
+### Application states
+
+26-connectivity-error-desktop.png
+
+27-validation-error-desktop.png
+
+28-unauthorized-access-desktop.png
+
+29-not-found-desktop.png
+
+Capture additional implemented pages not covered by this list.
+
+If multiple listed screenshots would be visually identical, capture the distinct states instead and explain the mapping in the screenshot index.
+
+If an optional standalone page does not exist, capture its equivalent implemented dialog or UI state where relevant.
+
+Do not create unnecessary pages solely to match screenshot filenames.
+
+## 19.2 Mobile screenshots
+
+Capture mobile screenshots at approximately 390 × 844.
+
+Required coverage:
+
+30-login-mobile.png
+
+31-registration-mobile.png
+
+32-event-dashboard-mobile.png
+
+33-event-dashboard-full-page-mobile.png
+
+34-event-search-mobile.png
+
+35-event-filters-mobile.png
+
+36-booking-dialog-mobile.png
+
+37-booking-success-mobile.png
+
+38-my-bookings-mobile.png
+
+39-cancellation-mobile.png
+
+40-cancelled-booking-mobile.png
+
+41-admin-dashboard-mobile.png
+
+42-admin-create-event-mobile.png
+
+43-admin-edit-event-mobile.png
+
+44-admin-add-seats-mobile.png
+
+45-mobile-navigation.png
+
+Capture all other meaningful mobile pages and states.
+
+## 19.3 Screenshot quality requirements
+
+Every screenshot must:
+
+- Show the actual application.
+- Use real backend-connected data where applicable.
+- Be readable.
+- Be visually consistent.
+- Avoid clipped interfaces.
+- Avoid private credentials.
+- Avoid exposed tokens.
+- Avoid browser notifications.
+- Avoid irrelevant browser chrome.
+- Avoid unrelated personal information.
+
+Use realistic demo accounts.
+
+Avoid displaying passwords.
+
+Capture both normal viewport screenshots and full-page screenshots where appropriate.
+
+Use PNG files or another appropriate high-quality format.
+
+Inspect every captured screenshot before including it.
+
+Delete accidental, blank, or misleading captures.
+
+## 19.4 Screenshot organization
+
+Organize screenshots into a logical structure such as:
+
+screenshots/
+  desktop/
+  mobile/
+  states/
+
+The precise structure may be adjusted to match the existing repository.
+
+Create:
+
+screenshots/README.md
+
+This screenshot index must contain:
+
+- Screenshot filename.
+- Page or UI state.
+- Viewport.
+- Brief description.
+- Relevant workflow.
+
+Include an accurate inventory of all screenshots.
+
+Where practical, add a reproducible Playwright screenshot-capture script.
+
+Do not expose development-only credentials in the script.
+
+## 19.5 README screenshot gallery
+
+The main README must actually embed screenshots using Markdown image references.
+
+Do not merely mention that screenshots exist.
+
+Include a curated gallery covering at least:
+
+- Login or registration.
+- Event discovery dashboard.
+- Search and filters.
+- Booking dialog.
+- Booking history.
+- Cancelled booking.
+- Administrator dashboard.
+- Administrator event form.
+- Mobile experience.
+
+Link to the full screenshot gallery for the remaining captures.
+
+Verify every Markdown image path.
+
+Ensure all screenshot files are tracked by Git.
+
+Do not claim a screenshot exists if it was not captured.
+
+---
+
+# 20. DEPENDENCY SECURITY AUDIT
+
+The previous verification report mentions four high-severity findings in Prisma 6's development CLI dependency chain.
+
+The previous final npm audit recheck could not access the npm endpoint.
+
+Investigate the current dependency status.
+
+Run:
+
+npm audit
+
+And:
+
+npm audit --omit=dev
+
+Where useful, capture machine-readable audit output.
+
+Distinguish:
+
+- Development dependency findings.
+- Runtime dependency findings.
+- Direct dependencies.
+- Transitive dependencies.
+- Actual installed versions.
+- Available remediations.
+
+Do not blindly execute:
+
+npm audit fix --force
+
+Do not upgrade Prisma to a new major version solely to obtain a clean audit without checking compatibility and migration requirements.
+
+If a safe compatible update resolves the issues:
+
+- Apply the update.
+- Update lockfiles.
+- Verify migrations.
+- Run all tests.
+- Verify the actual application.
+- Commit the change.
+
+If remediation requires a disruptive major upgrade:
+
+- Evaluate the risk.
+- Prioritize a working assessment submission.
+- Document the actual remaining findings.
+- Explain whether they affect development tooling, runtime, or both.
+- Do not claim the vulnerability is fixed if it remains unresolved.
+
+If network access is still unavailable, report the audit as unverified.
+
+Review other security concerns, including:
+
+- Committed secrets.
+- Environment files.
+- Password hashing.
+- Token handling.
+- Authorization.
+- Rate limiting.
+- Input validation.
+- CORS.
+- Security headers.
+- Error message exposure.
+
+Inspect Git history for accidentally committed sensitive information.
+
+Do not print sensitive values in reports or conversation output.
+
+If secrets were committed, notify the candidate and explain the required remediation. Do not silently rewrite history or publish sensitive content.
+
+---
+
+# 21. LOCAL SETUP RELIABILITY
+
+The application must be easy for Incubyte's evaluators to run.
+
+Verify the README setup instructions from a fresh checkout or isolated copy of the repository where practical.
+
+Test:
+
+1. Dependency installation.
+2. Environment configuration.
+3. Prisma client generation.
+4. Database migration.
+5. Database seeding.
+6. Backend startup.
+7. Frontend startup.
+8. Application login.
+9. Event discovery.
+10. Booking.
+11. Cancellation.
+12. Administrator login.
+
+Verify support for Windows PowerShell.
+
+Also document equivalent macOS/Linux environment-copy instructions where appropriate.
+
+Ensure all documented scripts actually exist.
+
+Review:
+
+npm ci
+
+npm run db:migrate
+
+npm run db:seed
+
+npm run dev
+
+npm test
+
+npm run test:coverage
+
+npm run test:e2e
+
+npm run lint
+
+npm run typecheck
+
+npm run build
+
+Do not change script names unnecessarily.
+
+The current README reports Python as a test/bootstrap dependency.
+
+Review whether this dependency is necessary.
+
+If it can be removed safely without destabilizing the test database setup, simplify the process.
+
+Otherwise, clearly document why Python is required and verify the supported version.
+
+Do not introduce a new setup failure while removing an existing dependency.
+
+---
+
+# 22. IMPROVE README DOCUMENTATION
+
+Review and finalize README.md.
+
+The README should be a polished final project document, not an unfinished AI handover.
+
+Include:
+
+## Project introduction
+
+Explain Evently and its purpose.
+
+## Features
+
+Clearly describe user and administrator functionality.
+
+## Technology stack
+
+Explain the actual selected technologies.
+
+## Architecture
+
+Describe:
+
+- Frontend.
+- Backend.
+- Database.
+- Authentication.
+- Authorization.
+- Booking transactions.
+- Cancellation transactions.
+- Inventory concurrency.
+
+Include an accurate architecture diagram where useful.
+
+## Local setup
+
+Provide complete, verified instructions.
+
+## Environment variables
+
+Document required variables without exposing actual values.
+
+## Database
+
+Explain:
+
+- SQLite.
+- Prisma.
+- Migrations.
+- Seed data.
+- Administrator setup.
+- Data persistence.
+
+## API reference
+
+Document all eleven official endpoints.
+
+Include access requirements, request examples, response examples, and important error conditions.
+
+## Business rules
+
+Explain every official assessment business rule.
+
+## Testing and TDD
+
+Describe the actual testing strategy and genuine TDD history.
+
+Include:
+
+- Actual test counts.
+- Actual test results.
+- Actual coverage.
+- Browser journey results.
+- Test commands.
+- Links to reports.
+
+Do not imply that the initial development history had more granular TDD cycles than it actually did.
+
+## Screenshots
+
+Embed real screenshots.
+
+Link to the full screenshot gallery.
+
+## Security decisions
+
+Explain actual implemented controls and known limitations.
+
+## My AI Usage
+
+Include the exact mandatory heading.
+
+## Known limitations
+
+Describe genuine remaining limitations.
+
+## Submission and deployment
+
+Provide accurate submission instructions and a deployment link only if an actual verified deployment exists.
+
+Ensure all internal links resolve.
+
+Remove obsolete setup instructions.
+
+Remove unnecessary draft language after the candidate has supplied the relevant information.
+
+Do not falsely claim that the project is fully compliant if manual requirements remain.
+
+---
+
+# 23. COMPLETE AI USAGE DOCUMENTATION
+
+The official assessment requires transparency concerning every AI tool used.
+
+The current README reportedly describes Codex usage but does not fully describe ChatGPT's contribution.
+
+Update the factual portion of the "My AI Usage" section.
+
+The candidate used:
+
+## ChatGPT
+
+For:
+
+- Understanding the assessment requirements.
+- Interpreting the Google Form submission requirements.
+- Preparing the original implementation master prompt.
+- Reviewing the previous Codex handover.
+- Identifying remaining submission concerns.
+- Discussing the frontend connectivity issue.
+- Preparing this final engineering and submission-readiness prompt.
+
+## OpenAI Codex
+
+For:
+
+- Repository initialization.
+- Architecture planning.
+- Backend implementation.
+- Frontend implementation.
+- Database schema and migrations.
+- Test creation.
+- Debugging.
+- Browser testing.
+- Screenshot capture.
+- Documentation.
+- Packaging.
+- Final engineering improvements.
+
+Only describe contributions that actually occurred.
+
+Do not invent other tools or human contributions.
+
+## Candidate reflection
+
+The candidate must personally describe their own experience and understanding.
+
+Do not fabricate personal reflections, experiences, reviews, debugging actions, or code authorship.
+
+Keep any incomplete personal reflection clearly identified as a mandatory candidate action.
+
+Provide concise guidance on the questions the candidate should address:
+
+- What did AI help accomplish?
+- How did AI accelerate development?
+- What limitations or mistakes were encountered?
+- How was AI-generated work verified?
+- What did the candidate learn?
+- What would the candidate improve?
+
+The candidate must approve or replace this reflection before submission.
+
+---
+
+# 24. COMPLETE AI CONVERSATION HISTORY
+
+The current prompts/ folder reportedly contains:
+
+- assessment-implementation-prompt.txt
+- openai-codex-conversation.json
+
+The original assessment requires complete AI conversation history for every session used.
+
+The original master prompt alone is not sufficient to preserve the entire ChatGPT conversation.
+
+Inspect the existing prompts/ directory.
+
+Preserve all native conversation exports.
+
+Include the complete current Codex session in its native exported format if accessible.
+
+Ensure the export is updated to include this final improvement phase.
+
+If multiple Codex sessions were used, include every relevant session.
+
+Do not:
+
+- Summarize conversations.
+- Edit conversations beyond permitted redactions.
+- Convert native exports unnecessarily.
+- Fabricate missing messages.
+- Omit failed attempts.
+- Invent timestamps.
+- Invent conversation history.
+
+The official assessment permits redaction of credentials, personal information, and local file paths.
+
+Review exports for such information.
+
+Do not redact ordinary development discussions simply because they reveal AI involvement.
+
+## ChatGPT conversation
+
+The candidate's complete ChatGPT conversation used for this assessment must also be included.
+
+If you cannot access it directly, do not fabricate it.
+
+Create clear instructions identifying this as a mandatory manual action.
+
+The candidate can provide an original export, an allowed complete conversation copy if export is unavailable, or a public share link.
+
+Ensure the candidate understands that the conversation includes:
+
+- Initial assessment analysis.
+- Original master implementation prompt.
+- Project review.
+- Connectivity debugging discussion.
+- This final improvement prompt.
+- Any subsequent assessment-related discussion.
+
+Maintain an accurate inventory in:
+
+prompts/README.md
+
+The inventory should identify:
+
+- Tool.
+- Session.
+- Native export or share-link location.
+- Whether the history is complete.
+- Any permitted redactions.
+- Any missing sessions.
+
+Do not mark the AI history requirement as PASS while a known session is missing.
+
+---
+
+# 25. GIT COMMIT DISCIPLINE
+
+Continue the existing Git history.
+
+Make descriptive commits throughout the improvement process.
+
+Examples of appropriate commits, only where they correspond to actual work:
+
+test: reproduce event dashboard connectivity error state
+
+fix: distinguish network failures from empty event results
+
+test: cover date range search boundaries
+
+fix: normalize event date filters to display timezone
+
+test: cover unauthorized booking cancellation
+
+fix: enforce booking ownership consistently
+
+test: expand booking and cancellation browser journeys
+
+feat: improve responsive administrator forms
+
+docs: embed application screenshot gallery
+
+docs: document ChatGPT and Codex contributions
+
+docs: update final verification and requirement traceability
+
+Do not use these commit messages unless the corresponding changes actually occurred.
+
+Every AI-assisted commit must contain:
+
+Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>
+
+Where the ChatGPT-generated improvement instructions materially contributed to a commit, also include:
+
+Co-authored-by: ChatGPT <AI@users.noreply.github.com>
+
+Follow the assessment's co-authorship formatting requirements.
+
+Inspect staged changes before every commit.
+
+Do not stage:
+
+- Secrets.
+- Real .env files.
+- Private credentials.
+- Generated databases containing personal information.
+- Temporary browser artifacts with sensitive information.
+- The final Git bundle itself.
+- Unnecessary dependency directories.
+- Unrelated workspace files.
+
+Verify the Git history and attribution before final packaging.
+
+---
+
+# 26. UPDATE TEST REPORTS
+
+Regenerate the actual test reports after all modifications.
+
+Update:
+
+test-reports/TEST_REPORT.md
+
+Include:
+
+- Date of execution.
+- Actual environment.
+- Actual backend test count.
+- Actual frontend test count.
+- Actual passed tests.
+- Actual failed tests.
+- Actual skipped tests.
+- Actual coverage.
+- Actual end-to-end results.
+- Actual lint results.
+- Actual type-check results.
+- Actual production build results.
+- Actual migration verification.
+- Actual seed verification.
+- Actual dependency audit findings.
+
+Include a comparison with the previous reported results where useful.
+
+Previous baseline:
+
+Backend tests: 10.
+
+Frontend tests: 3.
+
+Browser journeys: 2.
+
+Statements: 79.75%.
+
+Branches: 62.12%.
+
+Functions: 78.84%.
+
+Lines: 85.42%.
+
+Use the actual final results, not estimated or invented numbers.
+
+Preserve or regenerate:
+
+- Coverage HTML.
+- Coverage summaries.
+- Machine-readable test reports.
+- Playwright reports.
+- Relevant QA evidence.
+
+Do not claim a test passed unless it was successfully executed.
+
+Do not silently omit failed checks.
+
+---
+
+# 27. UPDATE REQUIREMENT TRACEABILITY
+
+Update:
+
+docs/REQUIREMENT_TRACEABILITY.md
+
+Review every requirement in the official Incubyte assessment PDF.
+
+For each requirement, identify:
+
+- Official requirement.
+- Relevant source files.
+- Relevant automated tests.
+- Manual verification evidence.
+- Final status.
+
+Use accurate statuses:
+
+PASS
+
+FAIL
+
+NOT VERIFIED
+
+MANUAL ACTION REQUIRED
+
+PARTIALLY VERIFIED
+
+Do not mark a requirement PASS simply because implementation code exists.
+
+Distinguish between:
+
+- Implemented.
+- Automatically tested.
+- Manually verified.
+- Not verified.
+
+Specifically verify:
+
+- All official endpoints.
+- Persistent database.
+- Authentication.
+- Authorization.
+- All business rules.
+- Search filters.
+- Booking.
+- Cancellation.
+- Administrator operations.
+- React and Tailwind frontend.
+- Responsive design.
+- TDD evidence.
+- Git co-authorship.
+- README.
+- Screenshots.
+- Test report.
+- Complete AI history.
+- Git bundle.
+- Submission requirements.
+
+Any missing ChatGPT conversation history or personal AI reflection must remain a manual action.
+
+---
+
+# 28. CREATE OR UPDATE THE PROJECT WALKTHROUGH
+
+Update the existing project walkthrough or create:
+
+docs/PROJECT_WALKTHROUGH.md
+
+The candidate needs to understand and defend the submitted project during interviews.
+
+Explain the actual implementation in accessible but technically accurate language.
+
+Cover:
+
+- Application architecture.
+- Project structure.
+- Application startup.
+- Express routing.
+- React routing.
+- Authentication.
+- Password hashing.
+- JWT verification.
+- Role-based authorization.
+- Database schema.
+- Prisma migrations.
+- SQLite.
+- Event filtering.
+- Ticket booking.
+- Price calculations.
+- Historical booking prices.
+- Database transactions.
+- Concurrent booking prevention.
+- Cancellation.
+- Duplicate cancellation prevention.
+- Error handling.
+- Frontend state management.
+- Testing.
+- Git history.
+- Genuine TDD cycles.
+- AI contributions.
+- Engineering tradeoffs.
+
+Include actual source file references and relevant function names.
+
+Explain the root cause of the connectivity issue if identified.
+
+Identify:
+
+- Five important source files the candidate should study.
+- Five important functions or code paths.
+- Important test cases.
+- Key architectural decisions.
+- Potential interview questions and accurate explanations.
+
+Do not fabricate personal authorship or experiences.
+
+---
+
+# 29. FINAL QA REPORT
+
+Create or update:
+
+docs/FINAL_QA_REPORT.md
+
+Record the final verification of:
+
+- Application startup.
+- Backend health.
+- Frontend connectivity.
+- Database persistence.
+- Registration.
+- Login.
+- Logout.
+- Event discovery.
+- Search.
+- Filters.
+- Booking.
+- Booking history.
+- Cancellation.
+- Administrator creation.
+- Administrator editing.
+- Administrator deletion.
+- Seat additions.
+- Security boundaries.
+- Concurrency.
+- Desktop usability.
+- Mobile usability.
+- Accessibility.
+- Screenshot completeness.
+- Documentation.
+- Dependency security.
+- Git history.
+- AI transparency.
+
+Document actual observed results.
+
+Include the original connectivity issue, root cause, corrective action, and regression evidence.
+
+If the root cause cannot be reproduced, state that honestly and describe the conditions under which the application was verified.
+
+---
+
+# 30. OPTIONAL LIVE DEPLOYMENT
+
+The official assessment offers brownie points for a deployed application.
+
+Only attempt deployment after all mandatory requirements are complete and verified.
+
+Do not sacrifice application stability for optional deployment.
+
+If deployment is practical using available authorized accounts:
+
+- Deploy the frontend.
+- Deploy the backend.
+- Configure persistent database storage.
+- Configure environment variables securely.
+- Configure CORS.
+- Apply database migrations.
+- Verify authentication.
+- Verify booking.
+- Verify cancellation.
+- Verify administrator operations.
+
+SQLite must not be deployed to ephemeral storage while claiming persistence.
+
+Use an appropriate persistent environment or carefully evaluated database migration.
+
+Do not create paid resources or publish the repository without authorization.
+
+If deployment is not feasible, provide accurate instructions and leave it optional.
+
+Do not fabricate a live URL.
+
+---
+
+# 31. FINAL FULL APPLICATION VERIFICATION
+
+After implementing all improvements, run the complete verification process.
+
+Execute:
+
+npm test
+
+npm run test:coverage
+
+npm run lint
+
+npm run typecheck
+
+npm run build
+
+npm run test:e2e
+
+Also verify:
+
+- Database migration.
+- Database seed.
+- Backend health endpoint.
+- Frontend production compilation.
+- Application startup from a fresh terminal.
+- Actual event display in the browser.
+- Critical desktop workflows.
+- Critical mobile workflows.
+- All relevant screenshots.
+- Dependency audit where network access permits.
+
+If any check fails:
+
+- Investigate.
+- Fix the underlying issue.
+- Rerun the affected checks.
+- Rerun the full suite when appropriate.
+
+Do not weaken tests, disable validation, suppress legitimate errors, or change expected outcomes solely to obtain a passing result.
+
+---
+
+# 32. CREATE THE FINAL SUBMISSION BUNDLE
+
+The existing bundle is:
+
+D:\Incubyte\Yash-Pandey.bundle
+
+It is now potentially outdated because further development will be performed.
+
+Do not reuse the old bundle as the final submission.
+
+Before creating the new bundle:
+
+- Ensure all intended changes are committed.
+- Ensure all screenshots are tracked.
+- Ensure reports are tracked.
+- Ensure README changes are committed.
+- Ensure all available AI history is included.
+- Ensure co-authorship trailers are correct.
+- Ensure no secrets are committed.
+- Ensure the working tree is clean.
+
+Regenerate the bundle:
+
+git bundle create Yash-Pandey.bundle --all
+
+Verify it:
+
+git bundle verify Yash-Pandey.bundle
+
+Additionally, verify that the bundle can actually be cloned into a temporary separate directory.
+
+Inspect the cloned repository.
+
+Confirm that it contains:
+
+- Latest source code.
+- Database migrations.
+- Dependency lockfiles.
+- Test files.
+- README.
+- Screenshots.
+- Test reports.
+- Requirement traceability.
+- Project walkthrough.
+- AI conversation history.
+- Complete Git history.
+
+Compare the cloned repository HEAD against the original repository HEAD.
+
+Ensure they match.
+
+Do not commit the bundle itself into the repository.
+
+If the candidate still needs to add missing ChatGPT history or personalize the AI reflection, clearly identify the generated bundle as provisional.
+
+Provide the exact commands needed to regenerate the final bundle after those actions are committed.
+
+Do not mark the final submission bundle complete while mandatory files are known to be missing.
+
+---
+
+# 33. GOOGLE FORM SUBMISSION PREPARATION
+
+The Incubyte Google Form requires:
+
+- Full name.
+- Email.
+- Contact number.
+- Diploma/Bachelor's CGPI.
+- Post Graduation CGPI, if applicable.
+- GitHub profile link.
+- Assessment submission link.
+- Optional demo or relevant link.
+- Answers to three descriptive questions.
+- Resume.
+
+Prepare a submission checklist.
+
+For the three questions, provide technically useful discussion points based on the actual project.
+
+## Question 1
+
+Show us one function, class, file or project you've written that you're proud of. Why are you proud of it, and what would you still improve?
+
+Identify suitable code for the candidate to study and discuss.
+
+Explain its engineering significance and potential improvements.
+
+Do not imply that AI-generated code was independently written by the candidate.
+
+The candidate must choose an example that accurately reflects their actual contribution.
+
+## Question 2
+
+A feature works on your laptop but fails for 1 in 20 users in production, and there are no error messages. How would you investigate?
+
+Provide useful concepts involving:
+
+- Reproduction.
+- Environment comparison.
+- Observability.
+- Structured logging.
+- Correlation IDs.
+- User-specific conditions.
+- Browser differences.
+- Network differences.
+- Controlled hypotheses.
+- Regression tests.
+
+## Question 3
+
+You're given a task in a language or framework you have never used, and it's due in 3 days. Describe how you'd spend the first day.
+
+Provide useful concepts involving:
+
+- Requirements clarification.
+- Official documentation.
+- Timeboxed learning.
+- Small proof of concept.
+- Risk identification.
+- Tests.
+- Feedback.
+- Implementation planning.
+
+The candidate should formulate authentic final answers.
+
+Do not invent personal details.
+
+Do not submit the assessment or upload the resume without authorization.
+
+Follow the official PDF's GitHub or Git bundle submission instructions.
+
+If the bundle upload destination requires manual access, identify it as a candidate action.
+
+---
+
+# 34. FINAL ACCEPTANCE CRITERIA
+
+The application may be considered technically complete only when the following are verified.
+
+## Functionality
+
+- [ ] Frontend can reach the backend.
+- [ ] Backend health endpoint responds.
+- [ ] Demo events display successfully.
+- [ ] Registration works.
+- [ ] Login works.
+- [ ] Logout works.
+- [ ] Event discovery works.
+- [ ] All search filters work.
+- [ ] Ticket booking works.
+- [ ] Booking history works.
+- [ ] Cancellation works.
+- [ ] Administrator event creation works.
+- [ ] Administrator event editing works.
+- [ ] Administrator event deletion works.
+- [ ] Administrator seat additions work.
+- [ ] All eleven official endpoints work.
+- [ ] Persistent database works.
+- [ ] Inventory remains consistent.
+- [ ] All official business rules are enforced.
+
+## Engineering
+
+- [ ] Genuine additional TDD improvements completed where defects were identified.
+- [ ] Backend tests pass.
+- [ ] Frontend tests pass.
+- [ ] End-to-end tests pass.
+- [ ] Coverage report regenerated.
+- [ ] Lint passes.
+- [ ] Type checking passes.
+- [ ] Production build passes.
+- [ ] Migration and seed verified.
+- [ ] Desktop workflows verified.
+- [ ] Mobile workflows verified.
+- [ ] Security findings reviewed.
+- [ ] No known critical functional defects.
+
+## Screenshots and documentation
+
+- [ ] Every implemented page captured.
+- [ ] Important dialogs captured.
+- [ ] Booking workflow captured.
+- [ ] Cancellation workflow captured.
+- [ ] Administrator workflow captured.
+- [ ] Desktop screenshots captured.
+- [ ] Mobile screenshots captured.
+- [ ] Error and empty states captured.
+- [ ] Screenshot index created.
+- [ ] Main README embeds real screenshots.
+- [ ] Full screenshot gallery available.
+- [ ] Setup documentation verified.
+- [ ] API documentation complete.
+- [ ] Test report updated.
+- [ ] Requirement traceability updated.
+- [ ] Project walkthrough updated.
+- [ ] Final QA report created.
+
+## Git and AI transparency
+
+- [ ] Existing Git history preserved.
+- [ ] New descriptive commits created.
+- [ ] AI co-authorship included.
+- [ ] ChatGPT contribution documented.
+- [ ] Codex contribution documented.
+- [ ] Native Codex history updated.
+- [ ] Complete ChatGPT history included or accurately flagged as pending.
+- [ ] Candidate AI reflection completed or accurately flagged as pending.
+- [ ] No secrets exposed.
+- [ ] Working tree clean.
+
+## Packaging
+
+- [ ] Updated Git bundle generated.
+- [ ] Git bundle verified.
+- [ ] Bundle successfully cloned.
+- [ ] Cloned HEAD matches latest repository HEAD.
+- [ ] All committed deliverables included.
+- [ ] Submission checklist provided.
+
+Do not report incomplete items as complete.
+
+---
+
+# 35. FINAL HANDOVER FORMAT
+
+Once work is finished, provide a detailed but concise final handover report.
+
+Use the following structure.
+
+## A. Overall status
+
+State whether the application is:
+
+- Technically complete.
+- Partially complete.
+- Submission-ready.
+- Awaiting mandatory candidate actions.
+
+## B. Connectivity issue
+
+Explain:
+
+- Root cause.
+- Diagnostic evidence.
+- Corrective action.
+- Regression test.
+- Browser verification.
+
+## C. Bugs fixed
+
+For each significant defect, provide:
+
+- Description.
+- Root cause.
+- Relevant source files.
+- Implemented fix.
+- Verification evidence.
+
+## D. Functional verification
+
+Report the status of all official functionality.
+
+## E. Final automated testing
+
+Include a comparison table:
+
+Previous baseline versus final actual results.
+
+Report:
+
+- Backend tests.
+- Frontend tests.
+- Browser journeys.
+- Statement coverage.
+- Branch coverage.
+- Function coverage.
+- Line coverage.
+- Lint.
+- Type checking.
+- Production build.
+
+## F. Screenshot inventory
+
+Report:
+
+- Total screenshots.
+- Desktop screenshots.
+- Mobile screenshots.
+- Pages captured.
+- Dialogs captured.
+- Screenshot directory.
+- Screenshot gallery location.
+- README integration.
+
+## G. Git history
+
+Report:
+
+- Latest commit hash.
+- New commits created.
+- Genuine TDD cycles performed.
+- AI attribution status.
+- Working tree status.
+
+## H. Dependency security
+
+Report:
+
+- Actual audit findings.
+- Runtime versus development findings.
+- Resolved findings.
+- Remaining findings.
+- Any limitations caused by network access.
+
+## I. Deliverables
+
+Provide actual paths for:
+
+- Project directory.
+- README.
+- Test report.
+- Coverage report.
+- Playwright report.
+- Screenshots.
+- Screenshot gallery.
+- Requirement traceability.
+- Final QA report.
+- Project walkthrough.
+- AI conversation history.
+- Git bundle.
+
+## J. Remaining candidate actions
+
+Be explicit about any actions you could not perform.
+
+These may include:
+
+- Providing complete ChatGPT conversation history.
+- Personalizing the AI reflection.
+- Personally reviewing the application.
+- Publishing a public GitHub repository.
+- Uploading the Git bundle.
+- Completing Google Form answers.
+- Uploading the resume.
+- Submitting the form.
+
+Do not hide these actions within general documentation.
+
+## K. Final startup instructions
+
+Provide the exact commands needed to launch the verified application on the candidate's Windows computer.
+
+Include:
+
+- Project directory.
+- Required prerequisites.
+- Environment configuration, if still needed.
+- Database setup, if still needed.
+- Startup command.
+- Frontend URL.
+- Backend URL.
+- Health-check URL.
+
+---
+
+# 36. NON-NEGOTIABLE RULES
+
+Throughout this final improvement process:
+
+- Do not fabricate test results.
+- Do not fabricate screenshots.
+- Do not fabricate development history.
+- Do not fabricate AI conversation history.
+- Do not fabricate deployment links.
+- Do not conceal AI contributions.
+- Do not misrepresent candidate authorship.
+- Do not copy other candidates' projects.
+- Do not commit secrets.
+- Do not rewrite existing Git history.
+- Do not remove legitimate tests.
+- Do not bypass security.
+- Do not replace real APIs with fake data.
+- Do not hide errors.
+- Do not claim unverified functionality works.
+- Do not mark missing deliverables as complete.
+- Do not spend unnecessary time on optional functionality.
+
+Work autonomously on routine technical decisions.
+
+Request candidate input only when it is genuinely required, such as personal reflections, unavailable conversation exports, credentials, or publishing permissions.
+
+Prioritize a reliable, polished, understandable, and transparent software craftsmanship submission.
+
+---
+
+# BEGIN FINAL ENGINEERING PASS
+
+Start immediately by inspecting the existing repository and reproducing the reported "We could not reach Evently" error.
+
+Resolve that issue first.
+
+Then audit the application against the official assessment PDF.
+
+Proceed through functional verification, genuine test-driven improvements, automated testing, UI/UX review, comprehensive screenshot capture, documentation, AI transparency verification, and final packaging.
+
+Actually execute the commands, write the code, run the tests, launch the application, inspect it in a real browser, capture screenshots, and commit the verified changes.
+
+Do not stop after providing an implementation plan.
+
+Do not stop after resolving only the connectivity issue.
+
+Do not stop until all reasonably executable technical and documentation requirements have been completed and verified.
+
+For anything that genuinely requires candidate involvement, provide an explicit and accurate manual-action checklist.
+
+The objective is to leave the existing Evently project in its strongest possible submission-ready state.
+
+Begin now.

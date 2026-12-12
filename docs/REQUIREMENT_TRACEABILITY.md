@@ -1,30 +1,38 @@
 # Requirement traceability
 
-Status reflects files, executed commands, Playwright runs, and screenshots in this workspace. See `test-reports/TEST_REPORT.md` for the final run summary.
+Source of truth: the four-page official assessment PDF at the repository root. Automated evidence is separated from browser/manual evidence. Final command counts are in [`test-reports/TEST_REPORT.md`](../test-reports/TEST_REPORT.md); browser capture inventory is in [`screenshots/README.md`](../screenshots/README.md).
 
-| Assessment requirement | Implementation | Automated evidence | Status |
+| Official requirement | Implementation | Verification evidence | Status |
 | --- | --- | --- | --- |
-| Public registration and login | `backend/src/routes/auth.ts` | registration, duplicate email, generic login failure | PASS |
-| Password hashes, normalized email, no public admin role | `backend/src/routes/auth.ts`, Prisma `User` | escalation attempt and stored hash assertion | PASS |
-| JWT auth and role authorization | `backend/src/middleware/authenticate.ts` | protected event discovery and regular-user seat restriction | PASS |
-| Protected upcoming event list | `backend/src/routes/events.ts` | protected list; direct API suite | PASS |
-| Search by name/venue/category/date/price | `backend/src/routes/events.ts` | category, venue, price range integration assertions; date/name code path reviewed | PASS |
-| Create/update unique event codes | `backend/src/routes/events.ts` | create duplicate, duplicate update, unchanged code update | PASS |
-| Delete event with booking history preserves records | `backend/src/routes/events.ts` | booked event deletion returns 409 | PASS |
-| Book tickets, price history, no past event | `backend/src/routes/bookings.ts` | ₹998 booking at ₹499 × 2; price update; past event and invalid quantity assertions | PASS |
-| Atomic protection from concurrent oversell | `backend/src/routes/bookings.ts` | two concurrent 4-ticket requests for 5 seats: one success and one conflict | PASS |
-| Add seats admin-only and positive | `backend/src/routes/bookings.ts` | role denial and admin seat addition | PASS |
-| User booking history and cancellation | `backend/src/routes/bookings.ts` | owner check, history, concurrent double-cancel | PASS |
-| Responsive React SPA and real API integration | `frontend/src` | production build, client tests, Playwright desktop flow, mobile viewport capture | PASS (mobile journey not exercised) |
-| Admin create, edit, delete, seats UI | `frontend/src/pages/AdminPage.tsx` | Playwright organizer create/edit/add-seats/delete journey | PASS |
-| TDD commit history and AI co-author attribution | `git log` | one red test commit followed by implementation commit; trailers checked in audit | PASS (limited red granularity, see walkthrough) |
-| Persistent file-backed SQLite | `backend/prisma/schema.prisma`, migration | local seed and app API use persisted SQLite; integration suite uses isolated `test.db` | PASS |
-| Prisma migration deploy | `backend/prisma/migrations/` | `npm run db:migrate` applied the committed migration locally | PASS |
-| Backend/frontend automated tests | `backend/tests`, `frontend/src/services/api.test.ts` | see `test-reports/TEST_REPORT.md` | PASS |
-| Coverage report | test command | `test-reports/coverage/` | PASS (backend coverage captured) |
-| Lint, typecheck, production build | package scripts | see `test-reports/TEST_REPORT.md` | PASS |
-| Playwright or browser end-to-end journeys | `e2e/` | see `test-reports/e2e-results.json`; user and organizer journeys | PASS |
-| Actual screenshots | `screenshots/` | desktop events, mobile events, desktop organizer captures | PASS |
-| Complete AI conversation history | `prompts/` | native Codex export included; local demo password redacted | PASS (review before public sharing) |
-| Public repository or verified Git bundle | Git repository | `Yash-Pandey.bundle` created and `git bundle verify` reports okay | PASS (bundle available locally) |
-| Candidate form, resume, and submission | external assessment form | not performed | MANUAL ACTION REQUIRED |
+| Node.js/TypeScript REST backend | Express app and routers | `npm run build`, API integration suite | PASS |
+| Persistent database, not in-memory | Prisma schema and SQLite file | Local migration/seed and actual app API; tests use separate file DB | PASS |
+| `POST /api/auth/register` | `backend/src/routes/auth.ts` | API tests for registration, duplicate, role escalation; browser registration | PASS |
+| `POST /api/auth/login` | `backend/src/routes/auth.ts` | API tests for invalid credentials; browser logout/re-login | PASS |
+| `POST /api/events` admin only | `backend/src/routes/events.ts` | Browser organizer create and admin integration tests | PASS |
+| `GET /api/events` upcoming list | `backend/src/routes/events.ts` | Auth integration tests; actual nine-event browser list | PASS |
+| `GET /api/events/search` all requested filters | `backend/src/routes/events.ts`, `EventsPage.tsx` | Combined name/venue/category/date/price and inclusive boundary integration test; IST component test; browser search/category filter | PASS |
+| `PUT /api/events/:id` admin only | `backend/src/routes/events.ts` | Duplicate code and price-history tests; browser edit | PASS |
+| `DELETE /api/events/:id` admin only | `backend/src/routes/events.ts` | Booking-history restriction integration test; browser eligible delete dialog/flow | PASS |
+| `POST /api/events/:id/book` authenticated | `backend/src/routes/bookings.ts` | Valid/invalid/oversell/price tests; browser multi-ticket booking | PASS |
+| `POST /api/events/:id/add-seats` admin only | `backend/src/routes/bookings.ts` | Role denial and inventory tests; browser desktop/mobile add-seats flows | PASS |
+| `GET /api/bookings/me` owner scope | `backend/src/routes/bookings.ts` | API history and ownership tests; browser history and empty history | PASS |
+| `POST /api/bookings/:id/cancel` owner and before start | `backend/src/routes/bookings.ts` | Owner, repeat, and concurrent cancellation tests; browser confirmation/cancel flow | PASS |
+| Unique event code on create/update | Event create/update validators and unique DB index | Duplicate creation and update integration tests | PASS |
+| Invalid booking leaves inventory unchanged | Booking schema/transaction | Zero, negative, fractional, text, null, and oversell tests inspect DB state | PASS |
+| Past/sold-out event behavior | Event and booking routes, `EventCard` | Past booking rejection, sold-out list visibility/book rejection, browser sold-out capture | PASS |
+| Historical booking price and timestamp | Booking paise fields and DTO | Price-change integration test; browser history displays stored booking total | PASS |
+| React, HTML, CSS, Tailwind SPA | `frontend/src`, Vite Tailwind plugin | Production build and browser routes | PASS |
+| Register/login, event dashboard, search/filter, booking, history/cancel | Frontend pages/components | Component tests and Chromium flows; see test report | PASS |
+| Admin add/update/delete event and add seats | `frontend/src/pages/AdminPage.tsx` | Desktop and mobile browser create/edit/add/delete journey | PASS |
+| Responsive, visually usable application | Responsive styles and page components | 390×844 mobile full user journey; desktop 1440×900 captures | PARTIALLY VERIFIED (physical device and 768/1024/1920 breakpoints not separately tested) |
+| Database migration and repeatable seed | `backend/prisma/migrations`, `prepare-db.mjs`, `seed.ts` | Fresh test DB migration; app migration says no pending; nine future seed rows and sold-out row verified | PASS |
+| TDD/red-green history | Git commits `d11410d` → `c5ad56f` and `50e219a` → `e63d5b3` | New error-state test was observed failing on false zero count, then passing; IST editor test failed at UTC display, then passed after conversion fix | PASS (two genuine additional Red→Green cycles; original baseline's first red was module-load failure) |
+| AI co-authorship in AI-assisted commits | Git commit messages | New commits checked for OpenAI Codex and ChatGPT trailers | PASS |
+| Complete AI tool history | `prompts/` | Codex export is included; no ChatGPT conversation export is available | MANUAL ACTION REQUIRED (do not mark overall AI-history requirement complete) |
+| Candidate-authored AI reflection | README “My AI Usage” | Factual tool disclosures present; personal reflection intentionally left to candidate | MANUAL ACTION REQUIRED |
+| README setup/API/test/screenshots/AI usage | `README.md` | Local setup executed; screenshots embedded; API table covers official endpoints | PASS (personal reflection still pending) |
+| Test report | `test-reports/TEST_REPORT.md` | Actual commands/results recorded after final run | PASS |
+| Final application screenshots | `screenshots/` | 45 generated named captures plus 3 initial captures; indexed and embedded | PASS |
+| Public repository or verified bundle | `Yash-Pandey.bundle` | `git bundle verify` and isolated clone/HEAD comparison after final changes | PASS (provisional until missing ChatGPT history is added) |
+| Optional deployment | No deployment configured | Not authorized/attempted; no live URL claimed | NOT VERIFIED (optional) |
+| Google Form, personal profile fields, resume, final submission | External form | Not performed | MANUAL ACTION REQUIRED |

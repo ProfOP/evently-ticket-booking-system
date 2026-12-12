@@ -26,7 +26,7 @@ SQLite stores users, events, and bookings in a file under `backend/prisma/`. The
 
 The React app calls the real API through `frontend/src/services/api.ts`. The JWT is stored in `localStorage` for this assessment and cleared on logout or an expired-token response. This is convenient for a local SPA, but an XSS flaw could expose it; a production deployment should evaluate an HttpOnly, Secure, SameSite cookie session. Frontend route guards improve navigation only; backend middleware enforces access.
 
-Event timestamps are stored as UTC instants. Requests must include an ISO 8601 offset (for example, `2027-01-15T18:00:00+05:30`). The interface displays times in India Standard Time. A booking is no longer allowed when `event.dateTime <= now`. Search date ranges are inclusive at both supplied instants; the client converts calendar dates to midnight and 23:59:59.999 in its local timezone before sending them.
+Event timestamps are stored as UTC instants. Requests must include an ISO 8601 offset (for example, `2027-01-15T18:00:00+05:30`). The interface displays times in India Standard Time. A booking is no longer allowed when `event.dateTime <= now`. Search dates are inclusive; browser calendar dates are translated to IST midnight and 23:59:59.999 before sending UTC instants.
 
 Event edits set `seatsAvailable` to a new *remaining* inventory value. Use the add-seats operation for inventory increases. Event deletion is rejected when any confirmed or cancelled booking references the event, so history remains intact.
 
@@ -35,16 +35,25 @@ Event edits set `seatsAvailable` to a new *remaining* inventory value. Use the a
 ```text
 backend/     Express API, Prisma schema and migrations, seed, tests
 frontend/    React/Vite SPA and client tests
-docs/        Project walkthrough, requirement traceability, and QA report
-prompts/     Assessment prompt and native Codex conversation export
-screenshots/ Actual desktop and mobile application captures
+docs/        Walkthrough, requirement traceability, QA report, and submission checklist
+prompts/     Assessment prompts, native Codex export, and history inventory
+screenshots/ 45 reproducible desktop/mobile captures plus three initial captures
 test-reports/ Test and coverage output
 .github/     CI workflow
 ```
 
+```mermaid
+flowchart LR
+  Browser[React SPA<br/>Vite + Tailwind] -->|Bearer JWT / JSON| API[Express API]
+  API --> Auth[JWT and role middleware]
+  API --> Prisma[Prisma transactions]
+  Prisma --> DB[(Persistent SQLite file)]
+  API -->|Validated responses| Browser
+```
+
 ## Local setup
 
-Prerequisites: Node.js 22+, npm 10+, and Python 3.10+ (the test helper uses Python's standard-library SQLite module to prepare an isolated test database). The regular application uses Prisma migrations; Python is only a test/bootstrap helper.
+Prerequisites: Node.js 22+ and npm 10+. Tests prepare their own file-backed SQLite database through the committed Prisma migration; Python is not required.
 
 ```powershell
 npm ci
@@ -61,6 +70,8 @@ npm run dev
 
 The API is at `http://localhost:4000`; the SPA is at `http://localhost:5173`. The frontend reads `VITE_API_URL` from `frontend/.env` when set and otherwise uses `http://localhost:4000/api`.
 
+macOS/Linux equivalent: `cp backend/.env.example backend/.env`, edit the same variables, then run the same migration, seed, and startup commands.
+
 Useful commands from the repository root:
 
 ```powershell
@@ -71,11 +82,11 @@ npm run lint
 npm run build
 ```
 
-The backend test script drops and recreates only `backend/prisma/test.db`, then applies the same committed SQLite migration SQL before running API integration tests. It never uses the application database. For a development database without Prisma's migration history, `python backend/scripts/initialize-database.py` bootstraps the current schema once; prefer `npm run db:migrate` for ordinary new installs and later migrations.
+`npm run db:migrate` creates the SQLite file and applies pending Prisma migrations. The backend test script drops and recreates only `backend/prisma/test.db`, applies the committed migration, and never touches the application database.
 
 ## Administrator seed
 
-The seed refuses to run without environment-provided admin credentials and does not promote public registrants. It upserts the administrator and creates five future demonstration events across Concert, Conference, Sports, Theatre, and Festival categories. It leaves existing seeded event inventory and prices untouched on subsequent runs.
+The seed refuses to run without environment-provided admin credentials and does not promote public registrants. It upserts the administrator and creates nine future demonstration events across Concert, Conference, Sports, Theatre, Festival, Comedy, and Other categories. One upcoming comedy event is sold out. It leaves existing seeded event inventory and prices untouched on subsequent runs.
 
 ## API
 
@@ -99,15 +110,55 @@ Successful responses use `{ "success": true, "data": ... }`; failures use `{ "su
 
 Send protected requests with `Authorization: Bearer <token>`. Prices in request and response JSON are rupees with up to two decimal places; the database stores integer paise. Unknown request properties (including a supplied registration role or booking price) are ignored or rejected by the input schemas and never trusted.
 
+Example requests:
+
+```json
+POST /api/auth/register
+{"name":"Asha Rao","email":"asha@example.test","password":"a-long-local-password"}
+
+POST /api/events/evt-id/book
+Authorization: Bearer <token>
+{"tickets":2}
+```
+
+Validation errors use HTTP 400, missing or expired authentication uses 401, role/ownership violations use 403, missing resources use 404, and domain conflicts such as insufficient seats use 409. The 11 assessment-required routes are listed above; health and the admin roster are additional support routes.
+
+## Business rules
+
+- Event codes are unique. New bookings require a positive whole-number ticket count, a future event, and sufficient inventory.
+- Booking totals use the ticket price at booking time; unit and total prices are stored in integer paise.
+- Booking creation and seat decrement happen in a retried transaction. A conditional inventory update prevents concurrent overselling.
+- Only the booking owner can cancel, and only before event start. Cancellation and seat restoration commit atomically, once.
+- Events with any booking history cannot be deleted, preserving the booking record's reference.
+- Calendar filters and displayed event times use IST; API timestamps are UTC instants.
+
 ## Tests and reports
 
-The backend suite uses Supertest against the Express app and a file-backed SQLite test database. It covers authentication, authorization, duplicate event codes, search, price history, invalid quantities, past events, protected event history, cancellation, and concurrent booking/cancellation behavior. The frontend suite checks INR formatting and authenticated API error handling.
+The backend suite uses Supertest against the Express app and a separately migrated SQLite test database. It covers authentication, authorization, health, duplicate event codes, combined/case-insensitive search and date/price boundaries, inventory, historical prices, cancellation ownership, and concurrent booking/cancellation. Frontend component tests cover loading, network/server failures, retry, true empty states, IST search and editing, clearing filters, booking totals, and accessible dialogs.
 
-The `test-reports/` folder contains the executed test report, backend coverage output, and Playwright JSON results. The Playwright run exercises registration, booking, cancellation, and organizer create/edit/inventory/delete flows against the local app. Run it with `npm run test:e2e`; install Chromium first with `npx playwright install chromium` if needed. It expects the local database to be migrated and an administrator to be seeded, using `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD` environment variables (the local development server may be reused).
+The `test-reports/` folder contains the executed report, backend coverage output, and Playwright JSON results. Playwright covers registration/login, search/filter, booking/cancellation, organizer create/edit/add-seats/delete, unauthorized navigation, retry, and desktop/mobile workflows. It also captures the screenshot gallery. Run `npx playwright install chromium` once if Chromium is missing; set `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD` for organizer tests.
 
 ## Screenshots
 
-The captures in `screenshots/` were taken from the running app at desktop and mobile viewport sizes. The visual art is generated by local CSS; the UI does not depend on third-party event-photo URLs.
+The curated screenshots below are captures of the running, seeded application. See [screenshots/README.md](screenshots/README.md) for the 48-image index and descriptions.
+
+### Event discovery
+
+![Evently discovery with the seeded event list](screenshots/desktop/04-event-dashboard-full-page.png)
+
+![Event search results](screenshots/desktop/05-event-search-results-desktop.png)
+
+![Evently discovery at mobile size](screenshots/mobile/33-event-dashboard-full-page-mobile.png)
+
+### Booking and organizer workflows
+
+![Multiple ticket booking dialog](screenshots/desktop/11-booking-multiple-tickets-desktop.png)
+
+![Cancelled booking in history](screenshots/desktop/16-cancelled-booking-desktop.png)
+
+![Organizer dashboard and event roster](screenshots/desktop/18-admin-dashboard-desktop.png)
+
+![Organizer event creation form](screenshots/desktop/20-admin-create-event-desktop.png)
 
 ## Security and design decisions
 
@@ -122,23 +173,21 @@ The captures in `screenshots/` were taken from the running app at desktop and mo
 
 ## My AI Usage
 
-OpenAI Codex assisted with reading and mapping the assessment, project setup, design, test creation, implementation, debugging, and documentation. The candidate should review the generated code, run the project, understand the transaction and authorization paths, and complete this reflection in their own words before submission. AI assistance must not be presented as independent authorship. Commits that used Codex include the required co-author trailer.
+**ChatGPT** was used to interpret the assessment and submission form, prepare the initial implementation prompt, review the prior handover, and provide the final engineering/QA prompt. **OpenAI Codex** was used in this workspace for repository setup, design, implementation, tests, debugging, browser runs, screenshots, documentation, and packaging. The native Codex thread export is in `prompts/openai-codex-conversation.json`; the local demo administrator password is redacted. AI-assisted commits include co-author trailers.
 
-**Draft workflow reflection for the candidate to personalize:** Codex sped up initial scaffolding and helped iterate across the API, interface, and test suite. The biggest benefit was getting fast feedback while working through transactional inventory rules and browser flows. The tradeoff was needing to inspect generated changes closely, correct issues found by tests and browser runs, and verify that claims in the handover matched actual results. This draft describes the tool's contribution; the candidate should edit it to reflect their own experience and be ready to explain the code.
-
-The exact assessment prompt supplied for this work is retained in `prompts/assessment-implementation-prompt.txt`. `prompts/openai-codex-conversation.json` is the native Codex thread export; the local demo password is redacted. Review it for personal information and confirm the assessment's AI-history format before sharing publicly.
+The full ChatGPT conversation is not available in this workspace and must be added by the candidate. The candidate must write a personal reflection covering what AI helped with, how output was verified, limitations, what was learned, and what they would improve. Do not present AI-generated code as independently authored work. See [prompts/README.md](prompts/README.md) for the history inventory and remaining action.
 
 ## Known limitations
 
 - No payment provider, email delivery, or seat map is included; bookings confirm directly as the assessment describes.
-- Playwright checks cover desktop flows; the mobile screenshot verifies the responsive discovery layout, not a full mobile booking journey or physical device.
-- `npm audit` reports four high findings in the Prisma 6 development CLI dependency chain. Current remediation requires a Prisma major upgrade; runtime dependency audit findings were not reported. Review before production use.
-- The assessment form, public repository publication, resume upload, and final submission remain candidate actions.
+- Mobile flows were verified in browser viewports, not on a physical device.
+- `npm audit` reports four high findings in Prisma 6's development CLI chain; `npm audit --omit=dev` reports zero. Fixing the CLI findings requires a Prisma 7 breaking upgrade.
+- ChatGPT history, personal AI reflection, publication or bundle upload, profile details, resume upload, and form submission remain candidate actions.
 - SQLite is appropriate for this local kata; a production multi-instance deployment would need a shared transactional database.
 
 ## Submission
 
-The repository is packaged as `Yash-Pandey.bundle` in the workspace root and was verified with `git bundle verify`. Upload it through the assessment form, or publish the repository and share its public link:
+The repository is packaged as `Yash-Pandey.bundle` in the workspace root and was verified with `git bundle verify`. It is **provisional** until the candidate adds the missing ChatGPT history and personal reflection, commits them, regenerates the bundle, and verifies it. Then upload the updated bundle through the assessment form, or publish the repository and share its public link. See [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md) for the checklist and question discussion points:
 
 ```powershell
 git bundle create Yash-Pandey.bundle --all

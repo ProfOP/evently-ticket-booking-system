@@ -1,34 +1,34 @@
-# Verification report
+# Final verification report
 
-Run on December 12, 2026, from the repository root with the local SQLite database and seeded administrator.
+**Run date:** December 12, 2026. **Environment:** Windows, Node.js/npm workspaces, SQLite, Prisma, and Chromium through Playwright. Commands ran from the repository root. The local demo database was seeded with nine events; the test suite uses its own database.
 
 | Check | Result |
 | --- | --- |
-| `npm test` | PASS — backend 10/10; frontend 3/3 |
-| `npm run test:coverage` | PASS — backend 10/10 |
+| `npm test` | PASS — backend 15/15; frontend 13/13 (28 total) |
+| `npm run test:coverage` | PASS — backend 15/15 |
 | `npm run typecheck` | PASS — backend and frontend |
 | `npm run lint` | PASS — backend and frontend |
-| `npm run build` | PASS — TypeScript compilation and Vite production bundle |
-| `npm run test:e2e` | PASS — 2/2 Playwright journeys, including user booking/cancellation and admin create/edit/add-seats/delete |
-| Prisma `migrate deploy` and seed | PASS — local application database |
+| `npm run build` | PASS — backend TypeScript and frontend Vite production build |
+| `npm run test:e2e` | PASS — 3/3 Playwright journeys; 0 skipped, unexpected, or flaky |
+| Prisma migrations and seed | PASS — test database migrated from scratch; local database has no pending migration; repeatable seed has nine future events |
+| Health and event API | PASS — fresh `npm run dev`, health returned `ok`, events returned HTTP 200 |
+| Git bundle | PASS — `git bundle verify` and an isolated checkout with matching HEAD; clean checkout verification details are in the final QA report |
 
-Backend coverage from the v8 report:
+Backend coverage:
 
-- Statements: 79.75% (193/242)
-- Branches: 62.12% (82/132)
-- Functions: 78.84% (41/52)
-- Lines: 85.42% (170/199)
+- Statements: 82.23% (199/242)
+- Branches: 67.16% (90/134)
+- Functions: 82.69% (43/52)
+- Lines: 86.93% (173/199)
 
-Coverage output is in `test-reports/coverage/`; Playwright's machine-readable result is `test-reports/e2e-results.json`. Actual application captures are in `screenshots/`.
+The requested coverage thresholds of 85% statements, 80% branches, 85% functions, and 90% lines are not all met. Coverage output is in `test-reports/coverage/`; the latest Playwright result is `test-reports/e2e-results.json`. Browser captures are indexed in `screenshots/README.md` (48 PNG files: 29 desktop, 16 mobile, and 3 initial captures).
 
-The Playwright user journey creates a temporary account and cancels its booking. Temporary E2E users and their booking rows were removed from the local demo database after verification; the admin journey deletes its temporary event.
+The Playwright journey created temporary accounts and booking rows and removed them after verification. The organizer journey removed its temporary event. The local demo database was checked afterward: one admin user, nine events, and no bookings.
 
-## Dependency audit note
+## Dependency audit
 
-An earlier online `npm audit` reported four high findings in Prisma 6's development CLI dependency chain. Updating those findings requires a Prisma major upgrade. The final recheck could not reach the npm audit endpoint because network DNS was unavailable, so this report does not claim a fresh audit. Review `npm audit` when network access is available and before production use.
+`npm audit` reported four high findings in the Prisma 6 development CLI transitive dependency chain (`deepmerge-ts` and `effect`, through `@prisma/config`). `npm audit --omit=dev` reported zero vulnerabilities. The available remediation requires the Prisma 7 major upgrade; no breaking upgrade was applied.
 
-## Scope
+## Scope and limitations
 
-The mobile evidence is a 390×844 browser viewport screenshot of event discovery. The full interactive journeys ran in desktop Chromium; no physical-device or full mobile booking journey is claimed. The build and local checks do not publish the app or submit the assessment.
-
-The repository was packaged as `Yash-Pandey.bundle`; `git bundle verify` confirmed the bundle contains the complete local history. The candidate still needs to upload it through the assessment form or publish a public repository and provide the corresponding link.
+Mobile flows were exercised at a 390×844 Chromium viewport; no physical-device check is claimed. No public deployment or assessment-form submission was performed. The candidate must still supply the ChatGPT conversation history, write a personal AI reflection, review the code, enter personal profile details, and submit the bundle or repository URL and resume through the official form.
