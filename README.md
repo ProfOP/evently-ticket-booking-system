@@ -149,7 +149,7 @@ Validation errors use HTTP 400, missing or expired authentication uses 401, role
 
 The backend suite uses Supertest against the Express app and a separately migrated SQLite test database. It covers authentication, authorization, health, duplicate event codes, combined/case-insensitive search and date/price boundaries, inventory, historical prices, cancellation ownership, and concurrent booking/cancellation. Frontend component tests cover loading, network/server failures, retry, true empty states, IST search and editing, clearing filters, booking totals, and accessible dialogs.
 
-The `test-reports/` folder contains the executed report, backend coverage output, and Playwright JSON results. Playwright covers registration/login, search/filter, booking/cancellation, organizer create/edit/add-seats/delete, unauthorized navigation, retry, and desktop/mobile workflows. It also captures the screenshot gallery. Run `npx playwright install chromium` once if Chromium is missing; set `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD` for organizer tests.
+The `test-reports/` folder contains the executed report, backend coverage output, and Playwright JSON results. Playwright covers registration/login, search/filter, booking/cancellation, organizer create/edit/add-seats/delete, unauthorized navigation, retry, and desktop/mobile workflows. It also captures the screenshot gallery. Run `npx playwright install chromium` once if Chromium is missing; set `E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD` for organizer tests. The Windows launcher has separate native-command and batch-exit-code checks in `scripts/`; live launcher results, limitations, and the manual first-run prompt step are recorded in [`docs/WINDOWS_LAUNCHER_QA.md`](docs/WINDOWS_LAUNCHER_QA.md).
 
 ## Screenshots
 
@@ -186,21 +186,22 @@ The curated screenshots below are captures of the running, seeded application. S
 
 ## My AI Usage
 
-**ChatGPT** was used to interpret the assessment and submission form, prepare the initial implementation prompt, review the prior handover, and provide the final engineering/QA prompt. **OpenAI Codex** was used in this workspace for repository setup, design, implementation, tests, debugging, browser runs, screenshots, documentation, and packaging. The native Codex thread export is in `prompts/openai-codex-conversation.json`; the local demo administrator password is redacted. AI-assisted commits include co-author trailers.
+**ChatGPT** was used to interpret the assessment and submission form, prepare the initial implementation prompt, review the prior handover, investigate the connectivity issue, prepare the final engineering/QA prompt, and prepare the continuation prompt for the final agent. **OpenAI Codex** was used in this workspace for repository setup, design, implementation, tests, debugging, browser runs, screenshots, documentation, and the initial Windows launcher work; its native thread export is in `prompts/openai-codex-conversation.json`, with the local demo administrator password redacted. **DeepSeek V4.1 Flash Free** (running in OpenCode) was used for the final continuation: inspecting the inherited working tree, completing the one-click Windows launcher, fixing batch exit-code propagation and test isolation, hardening first-run prompts, executing the live launcher and browser checks, updating documentation and QA evidence, and packaging the repository. AI-assisted commits include co-author trailers.
 
-The full ChatGPT conversation is not available in this workspace and must be added by the candidate. The candidate must write a personal reflection covering what AI helped with, how output was verified, limitations, what was learned, and what they would improve. Do not present AI-generated code as independently authored work. See [prompts/README.md](prompts/README.md) for the history inventory and remaining action.
+The full ChatGPT conversation is not available in this workspace and must be added by the candidate. The DeepSeek/OpenCode session used for this continuation also still needs an exported copy in `prompts/`; see [prompts/README.md](prompts/README.md). The candidate must write a personal reflection covering what AI helped with, how output was verified, limitations, what was learned, and what they would improve. Do not present AI-generated code as independently authored work.
 
 ## Known limitations
 
 - No payment provider, email delivery, or seat map is included; bookings confirm directly as the assessment describes.
 - Mobile flows were verified in browser viewports, not on a physical device.
 - `npm audit` reports four high findings in Prisma 6's development CLI chain; `npm audit --omit=dev` reports zero. Fixing the CLI findings requires a Prisma 7 breaking upgrade.
+- The one-click launcher's hidden first-administrator password prompt needs a real Windows console; headless automation verified the generated environment and seed path but could not enter the password. A launcher window must stay open while Evently runs, and console screenshots were not captured.
 - ChatGPT history, personal AI reflection, publication or bundle upload, profile details, resume upload, and form submission remain candidate actions.
 - SQLite is appropriate for this local kata; a production multi-instance deployment would need a shared transactional database.
 
 ## Submission
 
-The repository is packaged as `Yash-Pandey.bundle` in the workspace root and was verified with `git bundle verify`. It is **provisional** until the candidate adds the missing ChatGPT history and personal reflection, commits them, regenerates the bundle, and verifies it. Then upload the updated bundle through the assessment form, or publish the repository and share its public link. See [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md) for the checklist and question discussion points:
+The repository is packaged as `Yash-Pandey.bundle` in the workspace root and was verified with `git bundle verify`. It is **provisional** until the candidate adds the missing ChatGPT history, the OpenCode/DeepSeek session export, and the personal reflection, commits them, regenerates the bundle, and verifies it. Then upload the updated bundle through the assessment form, or publish the repository and share its public link. See [`docs/SUBMISSION_CHECKLIST.md`](docs/SUBMISSION_CHECKLIST.md) for the checklist and question discussion points:
 
 ```powershell
 git bundle create Yash-Pandey.bundle --all

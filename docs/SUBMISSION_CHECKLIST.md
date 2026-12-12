@@ -1,12 +1,12 @@
 # Incubyte submission checklist
 
-The local project is technically verified and packaged. The external assessment is not submitted. Candidate-owned personal information and history still need to be supplied.
+The local project is technically verified and packaged. The one-click Windows launcher is implemented and live-verified; see [`WINDOWS_LAUNCHER_QA.md`](WINDOWS_LAUNCHER_QA.md). The external assessment is not submitted. Candidate-owned personal information and history still need to be supplied.
 
 ## Form and upload
 
 - [ ] Enter full name, contact email, phone number, degree and CGPI, and postgraduate CGPI if applicable.
 - [ ] Add GitHub profile URL.
-- [ ] Upload the **final** `Yash-Pandey.bundle` or use a public repository link. The currently generated bundle is provisional until missing ChatGPT history and the personal AI reflection are committed and the bundle is regenerated.
+- [ ] Upload the **final** `Yash-Pandey.bundle` or use a public repository link. The currently generated bundle is provisional until the missing ChatGPT history, the OpenCode/DeepSeek session export, and the personal AI reflection are committed and the bundle is regenerated.
 - [ ] Attach the resume.
 - [ ] Add a demo link only if one is actually deployed and verified. No live deployment is claimed.
 - [ ] Review the final uploaded artifact and submit the Google Form before the official deadline: December 13, 2026, 10:00 PM IST.
@@ -35,6 +35,8 @@ A useful code path to study is the booking transaction in `backend/src/routes/bo
 ## Candidate-only actions
 
 - [ ] Add the complete ChatGPT conversation to `prompts/` and update [`prompts/README.md`](../prompts/README.md).
+- [ ] Export the complete OpenCode/DeepSeek V4.1 Flash Free session used for the launcher continuation and update [`prompts/README.md`](../prompts/README.md).
+- [ ] Complete the hidden first-administrator prompt once on a real Windows console, if a fresh database is used, and confirm the organizer login works.
 - [ ] Write the personal AI reflection in README's “My AI Usage” section.
 - [ ] Personally review the application and ensure you can explain the five files in [`docs/PROJECT_WALKTHROUGH.md`](PROJECT_WALKTHROUGH.md).
 - [ ] If you add history/reflection, commit it with the required AI co-author trailer, regenerate the bundle, run `git bundle verify`, and upload that new bundle.

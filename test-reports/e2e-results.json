@@ -2,11 +2,11 @@
   "config": {
     "argv": [
       "C:\\Program Files\\nodejs\\node.exe",
-      "D:\\Incubyte\\node_modules\\@playwright\\test\\cli.js",
+      "C:\\Users\\yashp\\AppData\\Local\\Temp\\opencode\\Evently Fresh Copy\\node_modules\\@playwright\\test\\cli.js",
       "test"
     ],
-    "configFile": "D:\\Incubyte\\playwright.config.ts",
-    "rootDir": "D:/Incubyte/e2e",
+    "configFile": "C:\\Users\\yashp\\AppData\\Local\\Temp\\opencode\\Evently Fresh Copy\\playwright.config.ts",
+    "rootDir": "C:/Users/yashp/AppData/Local/Temp/opencode/Evently Fresh Copy/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
@@ -22,7 +22,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "D:/Incubyte/test-results",
+        "outputDir": "C:/Users/yashp/AppData/Local/Temp/opencode/Evently Fresh Copy/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -30,7 +30,7 @@
         },
         "id": "",
         "name": "",
-        "testDir": "D:/Incubyte/e2e",
+        "testDir": "C:/Users/yashp/AppData/Local/Temp/opencode/Evently Fresh Copy/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -42,15 +42,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "D:\\Incubyte\\test-results",
+        "outputDir": "C:\\Users\\yashp\\AppData\\Local\\Temp\\opencode\\Evently Fresh Copy\\test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
         "name": "",
-        "testDir": "D:\\Incubyte\\e2e",
-        "snapshotDir": "D:\\Incubyte\\e2e",
+        "testDir": "C:\\Users\\yashp\\AppData\\Local\\Temp\\opencode\\Evently Fresh Copy\\e2e",
+        "snapshotDir": "C:\\Users\\yashp\\AppData\\Local\\Temp\\opencode\\Evently Fresh Copy\\e2e",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 30000,
@@ -133,12 +133,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3609,
+                  "duration": 3123,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-12T12:21:08.723Z",
+                  "startTime": "2026-12-12T15:35:32.238Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -167,12 +167,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3629,
+                  "duration": 3351,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-12T12:21:12.470Z",
+                  "startTime": "2026-12-12T15:35:35.524Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -209,12 +209,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 23801,
+                  "duration": 23101,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-12T12:21:16.124Z",
+                  "startTime": "2026-12-12T15:35:38.894Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -232,8 +232,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-12T12:21:07.974Z",
-    "duration": 32110.118,
+    "startTime": "2026-12-12T15:35:31.517Z",
+    "duration": 30597.095,
     "expected": 3,
     "skipped": 0,
     "unexpected": 0,

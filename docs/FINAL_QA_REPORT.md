@@ -26,7 +26,15 @@ An independent dashboard defect was reproduced: the event count displayed zero w
 | Responsive/browser checks | Desktop 1440×900 and mobile 390×844 user flows run. Physical devices and the 768/1024/1920 breakpoints are not separately verified. |
 | Documentation/screenshots | README embeds actual captures. Full 48-image inventory is indexed in `screenshots/README.md`; screenshots include empty/error states, dialogs, and desktop/mobile workflows. |
 | Dependency audit | Current `npm audit`: four high findings in Prisma 6 development CLI transitive dependencies (`deepmerge-ts` and `effect` via `@prisma/config`). `npm audit --omit=dev`: zero. Audit remediation points to Prisma 7, a breaking upgrade not taken. |
-| Git and AI | Existing history preserved. Two additional test-first Red→Green cycles recorded. New AI-assisted commits carry Codex and ChatGPT trailers. Complete ChatGPT history is missing and the candidate reflection is pending. |
+| Git and AI | Existing history preserved. Additional test-first Red→Green cycles were recorded for the dashboard, IST editor, batch exit-code propagation, and SQLite test isolation. New AI-assisted commits carry Codex, ChatGPT, and DeepSeek co-author trailers where applicable. Complete ChatGPT history and the OpenCode/DeepSeek export are missing and the candidate reflection is pending. |
+
+## Windows launcher continuation
+
+The final continuation completed and verified the one-click Windows launcher inherited from OpenAI Codex. The candidate can double-click `Start-Evently.bat` to check prerequisites and dependencies, create or validate local configuration, generate Prisma Client, apply migrations, seed only when needed, start both services, verify `http://localhost:4000/api/health` and `http://localhost:5173`, and ask Windows to open the browser. `Stop-Evently.bat` stops only the verified Evently process tree.
+
+Live checks passed for existing-workspace startup, duplicate-launch rejection, normal and repeated shutdown, restart, database persistence, existing-administrator reuse, a fresh workspace with no dependencies/configuration/database in a path containing spaces, port conflicts, partial-startup cleanup, stale process metadata, and native stdout/stderr/exit-code handling. The fresh workspace also passed all three Playwright journeys (3/3) against the launcher-started app. The hidden first-administrator secure password prompt requires a real Windows console and remains a manual acceptance step; the generated environment and the same seed path were verified. The browser-opening command was executed and logged, but the agent could not observe the physical browser window. Full evidence and limitations are in [`WINDOWS_LAUNCHER_QA.md`](WINDOWS_LAUNCHER_QA.md).
+
+The final regression run passed 19/19 backend tests and 13/13 frontend tests (32 total), plus lint, type checking, production build, and the launcher integration checks. Backend coverage is now 83.51% statements, 69.12% branches, 84.21% functions, and 88.00% lines.
 
 ## TDD improvements
 
@@ -40,5 +48,5 @@ The initial baseline's first “red” was a module-not-found failure, not seven
 - The full ChatGPT conversation cannot be accessed here; it must be added by the candidate. The Codex native export must be refreshed after the final changes and redacted only for permitted personal data/paths/credentials.
 - The candidate must write a personal AI workflow reflection and personally review the app/code.
 - No public deployment or form submission was performed. No live URL is claimed.
-- Bundle `Yash-Pandey.bundle` was regenerated from commit `8b18954` and verified. An isolated clone matched that HEAD, completed `npm ci`, migrated and seeded from scratch, passed 28 unit/component tests, built, and passed all three Playwright journeys. When the candidate adds ChatGPT history or personal reflection, they must commit those additions, regenerate the bundle, and repeat `git bundle verify`.
+- The existing baseline bundle `Yash-Pandey.bundle` was regenerated from commit `8b18954` and verified. The final bundle is regenerated after the launcher and documentation commits, verified with `git bundle verify`, and cloned into an isolated directory to confirm the launcher files and history. When the candidate adds ChatGPT history, the OpenCode/DeepSeek export, or the personal reflection, they must commit those additions, regenerate the bundle, and repeat the verification.
 - Mobile testing is Chromium viewport-based, not a physical-device pass.

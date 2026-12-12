@@ -1,12 +1,14 @@
 # Project walkthrough
 
-This guide describes the implementation as it exists in Evently. Review the referenced source before the interview and explain that Codex assisted with the implementation.
+This guide describes the implementation as it exists in Evently. Review the referenced source before the interview and explain that OpenAI Codex assisted with the implementation and that a DeepSeek V4.1 Flash Free continuation completed and verified the Windows launcher.
 
 ## Starting the application
 
-From the repository root, install npm dependencies, set `backend/.env`, run the Prisma migration and the seed, then start both apps with `npm run dev`. The frontend runs on port 5173 and the Express API on port 4000. Detailed setup is in the root README.
+On Windows, double-click `Start-Evently.bat` for the one-click path: it checks prerequisites and dependencies, creates or validates `backend/.env`, migrates and seeds only when needed, starts both apps, verifies both services, and opens the browser. Use `Stop-Evently.bat` to stop only the tracked Evently process tree. See [`WINDOWS_LAUNCHER_QA.md`](WINDOWS_LAUNCHER_QA.md) for the verified scenarios and the manual first-administrator prompt step.
 
-`backend/scripts/prepare-db.mjs` creates the SQLite file at the path configured in `DATABASE_URL` before Prisma migrations. The root `concurrently` command starts both development processes and stops its sibling if one exits. It does not install dependencies, migrate, or seed automatically; those steps are explicit so startup never silently mutates application data.
+The manual path is still supported. From the repository root, install npm dependencies, set `backend/.env`, run the Prisma migration and the seed, then start both apps with `npm run dev`. The frontend runs on port 5173 and the Express API on port 4000. Detailed setup is in the root README.
+
+In the manual path, `backend/scripts/prepare-db.mjs` creates the SQLite file at the path configured in `DATABASE_URL` before Prisma migrations. The root `concurrently` command starts both development processes and stops its sibling if one exits. It does not install dependencies, migrate, or seed automatically; those steps are explicit so manual startup never silently mutates application data. The one-click launcher performs those steps itself, but still never resets the database.
 
 ### Reported connectivity error
 
@@ -55,7 +57,7 @@ Cancellation uses a transaction too. It checks the booking owner, confirmed stat
 
 ## Tests and TDD examples
 
-Backend API tests are in `backend/tests/app.test.ts`; they run against `backend/prisma/test.db`, separate from the application database. The test script applies the real migration to that isolated file database. Frontend service tests are in `frontend/src/services/api.test.ts`; page and dialog component tests are alongside `EventsPage.tsx`, `AdminPage.tsx`, and `ConfirmDialog.tsx`. `e2e/booking.spec.ts` covers user and organizer workflows; `e2e/screenshots.spec.ts` captures the app's page and interaction states.
+Backend API tests are in `backend/tests/app.test.ts`; administrator and demo-data seed safety tests are in `backend/tests/seed.test.ts`. They run against `backend/prisma/test.db`, separate from the application database; test files run sequentially because they share that file. The test script applies the real migration to the isolated database. Frontend service tests are in `frontend/src/services/api.test.ts`; page and dialog component tests are alongside `EventsPage.tsx`, `AdminPage.tsx`, and `ConfirmDialog.tsx`. `e2e/booking.spec.ts` covers user and organizer workflows; `e2e/screenshots.spec.ts` captures the app's page and interaction states. The Windows launcher has separate checks in `scripts/test-launcher-native.ps1` and `scripts/test-launcher-batch.ps1`.
 
 The initial implementation history includes an API test checkpoint that failed at module loading because the app module did not yet exist; it was not seven behavioral assertions failing independently. The final pass adds two independently recorded Red→Green cycles. `d11410d` adds request-state UI tests that failed because the dashboard displayed zero results after an API error; `c5ad56f` adds the error/empty separation and retry. `50e219a` adds an organizer time-zone test that failed because an event at 18:30Z was shown as 18:30 local input instead of midnight IST; `e63d5b3` formats and submits the wall time deterministically in IST. Other tests added after existing passing behavior are additional coverage, not claimed as Red stages.
 
