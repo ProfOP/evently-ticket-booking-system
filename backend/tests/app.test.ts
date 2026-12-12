@@ -1,4 +1,5 @@
 import request from 'supertest';
+import jwt from 'jsonwebtoken';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { app } from '../src/app.js';
 import { prisma } from '../src/config/database.js';
@@ -51,6 +52,15 @@ describe('Evently REST API', () => {
     expect(response.body.success).toBe(false);
   });
 
+  it('rejects malformed and expired bearer tokens', async () => {
+    const expired = jwt.sign({ role: 'USER' }, process.env.JWT_SECRET!, { subject: 'missing-user', expiresIn: -1 });
+    for (const token of ['not-a-jwt', expired]) {
+      const response = await request(app).get('/api/events').set('Authorization', `Bearer ${token}`);
+      expect(response.status).toBe(401);
+      expect(response.body.error.code).toBe('UNAUTHENTICATED');
+    }
+  });
+
   it('returns basic process health without authentication', async () => {
     const response = await request(app).get('/api/health');
     expect(response.status).toBe(200);
@@ -85,6 +95,9 @@ describe('Evently REST API', () => {
     expect((await request(app).get('/api/events/search?minPrice=300&maxPrice=700').set('Authorization', `Bearer ${adminToken}`)).body.data.map((event: { id: string }) => event.id)).toEqual([first.body.data.id]);
     const user = await register('Asha Rao', 'asha@example.com');
     expect((await request(app).post(`/api/events/${first.body.data.id}/add-seats`).set('Authorization', `Bearer ${user.body.data.token}`).send({ seats: 3 })).status).toBe(403);
+    for (const seats of [0, -1, 1.5, '2', 100001]) {
+      expect((await request(app).post(`/api/events/${first.body.data.id}/add-seats`).set('Authorization', `Bearer ${adminToken}`).send({ seats })).status).toBe(400);
+    }
     const updated = await request(app).post(`/api/events/${first.body.data.id}/add-seats`).set('Authorization', `Bearer ${adminToken}`).send({ seats: 3 });
     expect(updated.body.data.seatsAvailable).toBe(8);
   });
@@ -179,7 +192,7 @@ describe('Evently REST API', () => {
     await prisma.user.update({ where: { id: admin.body.data.user.id }, data: { role: 'ADMIN' } });
     const event = await createEvent(await login('admin@example.com'), 3);
     const user = await register('Asha Rao', 'asha@example.com');
-    for (const tickets of [0, -1, 1.5, 'two', null]) {
+    for (const tickets of [0, -1, 1.5, '1', 'two', null, 10001]) {
       const result = await request(app).post(`/api/events/${event.body.data.id}/book`).set('Authorization', `Bearer ${user.body.data.token}`).send({ tickets });
       expect(result.status).toBe(400);
     }
@@ -187,6 +200,22 @@ describe('Evently REST API', () => {
     expect(oversold.status).toBe(409);
     expect((await prisma.event.findUniqueOrThrow({ where: { id: event.body.data.id } })).seatsAvailable).toBe(3);
     expect(await prisma.booking.count()).toBe(0);
+    expect((await request(app).post(`/api/events/${event.body.data.id}/book`).set('Authorization', `Bearer ${user.body.data.token}`).send({ tickets: 3 })).status).toBe(201);
+    expect((await prisma.event.findUniqueOrThrow({ where: { id: event.body.data.id } })).seatsAvailable).toBe(0);
+    expect((await request(app).post('/api/events/not-an-event/book').set('Authorization', `Bearer ${user.body.data.token}`).send({ tickets: 1 })).status).toBe(404);
+  });
+
+  it('does not allow cancelling after event start or alter the confirmed booking', async () => {
+    const user = await register('Asha Rao', 'asha@example.com');
+    const event = await prisma.event.create({ data: {
+      eventCode: 'PAST-CANCEL', name: 'Already Started', venue: 'Hall', category: 'Concert',
+      dateTime: new Date(Date.now() - 1000), ticketPricePaise: 30000, seatsAvailable: 3,
+    } });
+    const booking = await prisma.booking.create({ data: { userId: user.body.data.user.id, eventId: event.id, tickets: 2, unitPricePaise: 30000, totalPricePaise: 60000 } });
+    const response = await request(app).post(`/api/bookings/${booking.id}/cancel`).set('Authorization', `Bearer ${user.body.data.token}`);
+    expect(response.status).toBe(409);
+    expect((await prisma.booking.findUniqueOrThrow({ where: { id: booking.id } })).status).toBe('CONFIRMED');
+    expect((await prisma.event.findUniqueOrThrow({ where: { id: event.id } })).seatsAvailable).toBe(3);
   });
 
   it('allows only the owner to cancel and restores inventory exactly once', async () => {
