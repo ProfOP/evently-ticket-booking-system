@@ -45,9 +45,9 @@ The initial baseline's first “red” was a module-not-found failure, not seven
 
 ## Public repository and history
 
-The public repository is prepared at <https://github.com/ProfOP/evently-ticket-booking-system> on the `main` branch. The official assessment PDF and extracted assessment text were removed from every commit before the first push, because the assessment document is not redistributed. Commit messages, authors, dates, the TDD sequence, and AI co-author trailers were preserved; the resulting commit hashes differ from the pre-publication local history.
+The public repository is live at <https://github.com/ProfOP/evently-ticket-booking-system> on the `main` branch. The official assessment PDF and extracted assessment text were removed from every commit before the first push, because the assessment document is not redistributed. Commit messages, authors, dates, the TDD sequence, and AI co-author trailers were preserved; the resulting commit hashes differ from the pre-publication local history.
 
-README rendering, screenshot links, commit history, and the GitHub Actions workflow are verified after publication. A pending workflow is not reported as passing.
+Post-publication checks confirmed public visibility, the 25-commit history, README rendering, the embedded screenshot links, and the complete 48-image gallery. The GitHub Actions CI workflow completed successfully for the initial publication commit (`49035365613`). Secret scanning, push protection, Dependabot alerts and security updates, and private vulnerability reporting are enabled. The final bundle, the local `HEAD`, and `origin/main` all point to the same commit.
 
 ## Remaining limits
 

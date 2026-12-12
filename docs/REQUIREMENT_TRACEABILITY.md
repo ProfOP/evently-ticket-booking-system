@@ -35,7 +35,7 @@ Source of truth: the four-page Incubyte assessment brief, retained locally and n
 | README setup/API/test/screenshots/AI usage | `README.md` | Local setup executed; screenshots embedded; API table covers official endpoints; reflection integrated | PASS |
 | Test report | `test-reports/TEST_REPORT.md` | Actual commands/results recorded after final run | PASS |
 | Final application screenshots | `screenshots/` | 45 generated named captures plus 3 initial captures; indexed and embedded | PASS |
-| Public GitHub repository | <https://github.com/ProfOP/evently-ticket-booking-system> | Public visibility, README rendering, screenshot links, commit history, and CI workflow to be verified after the first push | PENDING PUBLICATION |
+| Public GitHub repository | <https://github.com/ProfOP/evently-ticket-booking-system> | Public visibility, README rendering, embedded screenshots, 48-image gallery, 25-commit history, and a successful CI run verified after publication | PASS |
 | Verified Git bundle backup | `Yash-Pandey.bundle` | `git bundle verify`; isolated clone; HEAD matches the final commit; no runtime or secret files included | PASS |
 | Optional deployment | No deployment configured | Not authorized/attempted; no live URL claimed | NOT VERIFIED (optional) |
 | Google Form, personal profile fields, resume, final submission | External form | Not performed | MANUAL ACTION REQUIRED |
