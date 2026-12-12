@@ -12,7 +12,7 @@
 | `npm run test:e2e` | PASS — 3/3 Playwright journeys; 0 skipped, unexpected, or flaky |
 | Prisma migrations and seed | PASS — test database migrated from scratch; local database has no pending migration; repeatable seed has nine future events |
 | Health and event API | PASS — fresh `npm run dev`, health returned `ok`, events returned HTTP 200 |
-| Git bundle | PASS — `git bundle verify` and an isolated checkout with matching HEAD; clean checkout verification details are in the final QA report |
+| Git bundle | PASS — `git bundle verify`; isolated clean checkout matched HEAD `8b18954` and passed migration, seed, all 28 unit/component tests, build, and 3/3 Playwright journeys |
 
 Backend coverage:
 
@@ -24,6 +24,8 @@ Backend coverage:
 The requested coverage thresholds of 85% statements, 80% branches, 85% functions, and 90% lines are not all met. Coverage output is in `test-reports/coverage/`; the latest Playwright result is `test-reports/e2e-results.json`. Browser captures are indexed in `screenshots/README.md` (48 PNG files: 29 desktop, 16 mobile, and 3 initial captures).
 
 The Playwright journey created temporary accounts and booking rows and removed them after verification. The organizer journey removed its temporary event. The local demo database was checked afterward: one admin user, nine events, and no bookings.
+
+The clean-checkout run found that `npm ci` did not create Prisma Client, so seeding failed after migration. The committed `db:migrate` script now runs `prisma generate`; the fresh clone then migrated, seeded all nine events, ran the complete suites, built, and passed all browser journeys.
 
 ## Dependency audit
 

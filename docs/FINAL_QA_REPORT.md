@@ -12,7 +12,7 @@ An independent dashboard defect was reproduced: the event count displayed zero w
 
 | Area | Result and evidence |
 | --- | --- |
-| Application startup and health | `npm run dev` starts both processes; `/api/health` returned `ok` and Vite served HTTP 200. Fresh bundle checkout verification remains to be performed. |
+| Application startup and health | `npm run dev` starts both processes; `/api/health` returned `ok` and Vite served HTTP 200. In an isolated bundle clone, `npm ci`, migration, seed, tests, build, and browser journeys all passed. |
 | Database and seed | Existing SQLite data was preserved. Migration status is applied. Repeatable seed contains nine future events, including one sold-out event; existing inventory is not overwritten. |
 | Authentication | API tests cover registration, duplicate registration, invalid credentials, role escalation, malformed and expired JWT. Playwright covers registration, logout/re-login, and admin sign-in. |
 | Discovery and search | API tests cover name, venue, category, combined filters, inclusive date/price bounds, invalid ranges, upcoming-only list, and sold-out visibility. Component/Playwright checks cover search, category, empty result, and clearing filters. |
@@ -40,5 +40,5 @@ The initial baseline's first “red” was a module-not-found failure, not seven
 - The full ChatGPT conversation cannot be accessed here; it must be added by the candidate. The Codex native export must be refreshed after the final changes and redacted only for permitted personal data/paths/credentials.
 - The candidate must write a personal AI workflow reflection and personally review the app/code.
 - No public deployment or form submission was performed. No live URL is claimed.
-- The Git bundle must be regenerated after final commits and verified by cloning it into an isolated directory; until then it is provisional.
+- Bundle `Yash-Pandey.bundle` was regenerated from commit `8b18954` and verified. An isolated clone matched that HEAD, completed `npm ci`, migrated and seeded from scratch, passed 28 unit/component tests, built, and passed all three Playwright journeys. When the candidate adds ChatGPT history or personal reflection, they must commit those additions, regenerate the bundle, and repeat `git bundle verify`.
 - Mobile testing is Chromium viewport-based, not a physical-device pass.
