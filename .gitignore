@@ -1,19 +1,50 @@
+# Dependencies
 node_modules/
 **/node_modules/
+
+# Build output
 dist/
+build/
+
+# Coverage (the committed test report is explicitly re-included below)
 coverage/
+
+# Environment secrets
 .env
 .env.*
 !.env.example
+
+# Local databases and SQLite side files
 *.db
 *.db-journal
+*.db-wal
+*.db-shm
+backend/prisma/dev.db
+backend/prisma/test.db
+
+# Playwright generated output
 playwright-report/
 test-results/
-backend/prisma/dev.db
 
+# Committed QA coverage output
 !test-reports/coverage/
 !test-reports/coverage/**
+
+# TypeScript cache
 **/*.tsbuildinfo
-*.bundle
-.evently/
+
+# Logs and launcher runtime metadata
 logs/
+*.log
+.evently/
+
+# Git bundles are local submission artifacts
+*.bundle
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db
+
+# Temporary editor files
+*.tmp
+*.swp

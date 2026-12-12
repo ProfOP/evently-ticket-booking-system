@@ -2,11 +2,11 @@
   "config": {
     "argv": [
       "C:\\Program Files\\nodejs\\node.exe",
-      "C:\\Users\\yashp\\AppData\\Local\\Temp\\opencode\\Evently Fresh Copy\\node_modules\\@playwright\\test\\cli.js",
+      "<USER_HOME>\\AppData\\Local\\Temp\\opencode\\Evently Fresh Copy\\node_modules\\@playwright\\test\\cli.js",
       "test"
     ],
-    "configFile": "C:\\Users\\yashp\\AppData\\Local\\Temp\\opencode\\Evently Fresh Copy\\playwright.config.ts",
-    "rootDir": "C:/Users/yashp/AppData/Local/Temp/opencode/Evently Fresh Copy/e2e",
+    "configFile": "<USER_HOME>\\AppData\\Local\\Temp\\opencode\\Evently Fresh Copy\\playwright.config.ts",
+    "rootDir": "<USER_HOME>/AppData/Local/Temp/opencode/Evently Fresh Copy/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
@@ -22,7 +22,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "C:/Users/yashp/AppData/Local/Temp/opencode/Evently Fresh Copy/test-results",
+        "outputDir": "<USER_HOME>/AppData/Local/Temp/opencode/Evently Fresh Copy/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -30,7 +30,7 @@
         },
         "id": "",
         "name": "",
-        "testDir": "C:/Users/yashp/AppData/Local/Temp/opencode/Evently Fresh Copy/e2e",
+        "testDir": "<USER_HOME>/AppData/Local/Temp/opencode/Evently Fresh Copy/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -42,15 +42,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "C:\\Users\\yashp\\AppData\\Local\\Temp\\opencode\\Evently Fresh Copy\\test-results",
+        "outputDir": "<USER_HOME>\\AppData\\Local\\Temp\\opencode\\Evently Fresh Copy\\test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
         "name": "",
-        "testDir": "C:\\Users\\yashp\\AppData\\Local\\Temp\\opencode\\Evently Fresh Copy\\e2e",
-        "snapshotDir": "C:\\Users\\yashp\\AppData\\Local\\Temp\\opencode\\Evently Fresh Copy\\e2e",
+        "testDir": "<USER_HOME>\\AppData\\Local\\Temp\\opencode\\Evently Fresh Copy\\e2e",
+        "snapshotDir": "<USER_HOME>\\AppData\\Local\\Temp\\opencode\\Evently Fresh Copy\\e2e",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 30000,
